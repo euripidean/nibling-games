@@ -10,7 +10,14 @@ import {
   start,
   tick,
 } from "../../features/jigsaw/jigsawSlice";
-import { formatTime, PIECE_OPTIONS, piecePath, sidesOf } from "../../features/jigsaw/jigsawUtils";
+import {
+  formatTime,
+  PIECE_OPTIONS,
+  piecePath,
+  sidesOf,
+  snapsHome,
+} from "../../features/jigsaw/jigsawUtils";
+import { playCorrect, playWin, playWrong } from "./sounds";
 import "./Jigsaw.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -146,6 +153,13 @@ function Play() {
   };
   const onUp = () => {
     if (!drag) return;
+    const piece = pieces.find((p) => p.id === drag.id);
+    const moved = piece && Math.hypot(drag.x - piece.x, drag.y - piece.y) > 4;
+    if (piece && snapsHome(piece, drag.x, drag.y, cw, ch)) {
+      const isLast = pieces.every((p) => p.placed || p.id === piece.id);
+      if (isLast) playWin();
+      else playCorrect();
+    } else if (moved) playWrong();
     dispatch(movePiece({ id: drag.id, x: drag.x, y: drag.y }));
     setDrag(null);
   };

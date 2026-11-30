@@ -2,6 +2,10 @@ export const BOARD_W = 1000; // board width in SVG units; height follows the pic
 export const PIECE_OPTIONS = [6, 12, 24, 48, 96];
 export const SNAP = 0.3; // snap when within 30% of a piece's size of its home
 
+// Is a piece dropped at (x, y) close enough to its home spot to click into place?
+export const snapsHome = (piece, x, y, cw, ch) =>
+  Math.hypot(x - piece.col * cw, y - piece.row * ch) <= SNAP * Math.min(cw, ch);
+
 // Picks rows x cols so pieces are roughly square and the total is close to `target`.
 export function gridFor(target, aspect) {
   const cols = Math.max(2, Math.round(Math.sqrt(target * aspect)));

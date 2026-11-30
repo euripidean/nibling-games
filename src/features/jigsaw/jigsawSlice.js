@@ -1,5 +1,5 @@
 import { createSlice } from "@reduxjs/toolkit";
-import { createPuzzle, SNAP } from "./jigsawUtils";
+import { createPuzzle, snapsHome } from "./jigsawUtils";
 
 const BEST_KEY = "nibling-jigsaw-best";
 const loadBest = () => {
@@ -67,7 +67,7 @@ const jigsawSlice = createSlice({
 
       const homeX = piece.col * state.cw;
       const homeY = piece.row * state.ch;
-      if (Math.hypot(x - homeX, y - homeY) <= SNAP * Math.min(state.cw, state.ch)) {
+      if (snapsHome(piece, x, y, state.cw, state.ch)) {
         piece.x = homeX;
         piece.y = homeY;
         piece.placed = true;
