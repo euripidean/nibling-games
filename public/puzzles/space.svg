@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.5" r="0.8">
+      <stop offset="0" stop-color="#2b1a5e"/>
+      <stop offset="1" stop-color="#07041a"/>
+    </radialGradient>
+    <radialGradient id="p1" cx="0.35" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#ffd27d"/>
+      <stop offset="1" stop-color="#e5624b"/>
+    </radialGradient>
+    <radialGradient id="p2" cx="0.35" cy="0.35" r="0.8">
+      <stop offset="0" stop-color="#9be8ff"/>
+      <stop offset="1" stop-color="#3a6fd8"/>
+    </radialGradient>
+  </defs>
+  <rect width="1200" height="800" fill="url(#bg)"/>
+  <g fill="#fff">
+    <circle cx="80" cy="90" r="3"/><circle cx="210" cy="400" r="2"/><circle cx="330" cy="150" r="3"/>
+    <circle cx="480" cy="60" r="2"/><circle cx="560" cy="620" r="3"/><circle cx="720" cy="120" r="2"/>
+    <circle cx="880" cy="700" r="3"/><circle cx="1010" cy="90" r="3"/><circle cx="1130" cy="460" r="2"/>
+    <circle cx="100" cy="700" r="2"/><circle cx="650" cy="420" r="2"/><circle cx="1090" cy="650" r="3"/>
+    <circle cx="400" cy="740" r="2"/><circle cx="940" cy="330" r="2"/>
+  </g>
+  <circle cx="300" cy="300" r="140" fill="url(#p1)"/>
+  <ellipse cx="300" cy="300" rx="230" ry="38" fill="none" stroke="#ffe3a8" stroke-width="10" transform="rotate(-18 300 300)"/>
+  <circle cx="900" cy="520" r="190" fill="url(#p2)"/>
+  <circle cx="850" cy="470" r="40" fill="rgba(255,255,255,.22)"/>
+  <circle cx="960" cy="590" r="28" fill="rgba(255,255,255,.18)"/>
+  <g transform="translate(640 220) rotate(35)">
+    <path d="M0 -70 C28 -40 28 30 0 60 C-28 30 -28 -40 0 -70Z" fill="#f4efe1"/>
+    <circle cx="0" cy="-15" r="14" fill="#7be0ff"/>
+    <path d="M-28 30 L-55 60 L-20 50Z M28 30 L55 60 L20 50Z" fill="#e5624b"/>
+    <path d="M-10 62 Q0 100 10 62Z" fill="#ffb703"/>
+  </g>
+</svg>

@@ -1,0 +1,158 @@
+import { useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link } from "react-router-dom";
+import {
+  moveDown,
+  moveLeft,
+  moveRight,
+  pause,
+  restart,
+  resume,
+  rotate,
+  selectTetris,
+  setTheme,
+} from "../../features/tetris/tetrisSlice";
+import { shapes } from "../../features/tetris/tetrisUtils";
+import { THEMES } from "../../features/tetris/themes";
+import "./Tetris.css";
+
+const Square = ({ color }) => <div className={`tt-square tt-color-${color}`} />;
+
+function Board() {
+  const { grid, shape, rotation, x, y } = useSelector(selectTetris);
+  const block = shapes[shape][rotation];
+  return (
+    <div className="tt-board">
+      {grid.map((rowArray, row) =>
+        rowArray.map((cell, col) => {
+          const bx = col - x;
+          const by = row - y;
+          let color = cell;
+          if (by >= 0 && by < block.length && bx >= 0 && bx < block[0].length && block[by][bx]) {
+            color = shape;
+          }
+          return <Square key={row * rowArray.length + col} color={color} />;
+        })
+      )}
+    </div>
+  );
+}
+
+function NextBlock() {
+  const nextShape = useSelector((s) => s.tetris.nextShape);
+  return (
+    <div className="tt-next">
+      {shapes[nextShape][0].map((row, r) =>
+        row.map((cell, c) => <Square key={`${r}${c}`} color={cell ? nextShape : 0} />)
+      )}
+    </div>
+  );
+}
+
+export default function Tetris() {
+  const dispatch = useDispatch();
+  const { isRunning, gameOver, speed, score, theme: themeId } = useSelector(selectTetris);
+  const theme = THEMES[themeId];
+  const active = isRunning && !gameOver;
+
+  // Game tick
+  useEffect(() => {
+    if (!active) return undefined;
+    const id = setInterval(() => dispatch(moveDown()), speed);
+    return () => clearInterval(id);
+  }, [active, speed, dispatch]);
+
+  // Keyboard controls
+  useEffect(() => {
+    const onKey = (e) => {
+      const actions = {
+        ArrowLeft: moveLeft,
+        ArrowRight: moveRight,
+        ArrowDown: moveDown,
+        ArrowUp: rotate,
+      };
+      if (e.key === " ") {
+        e.preventDefault();
+        if (!gameOver) dispatch(isRunning ? pause() : resume());
+      } else if (actions[e.key]) {
+        e.preventDefault();
+        if (active) dispatch(actions[e.key]());
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [active, isRunning, gameOver, dispatch]);
+
+  const style = {
+    background: theme.background,
+    "--tt-text": theme.textColor,
+    "--tt-button": theme.buttonColor,
+    ...Object.fromEntries(theme.colors.map((c, i) => [`--tt-color-${i}`, c])),
+  };
+
+  return (
+    <div className="tt" style={style}>
+      <div className="tt-topbar">
+        <Link to="/">← All games</Link>
+        <div className="tt-themes">
+          {Object.values(THEMES).map((t) => (
+            <button
+              key={t.id}
+              className={t.id === themeId ? "active" : ""}
+              onClick={() => dispatch(setTheme(t.id))}
+            >
+              {t.emoji} {t.name}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <header className="tt-header">
+        {theme.header ? <img src={theme.header} alt={theme.title} /> : <h1>{theme.title}</h1>}
+      </header>
+
+      <div className="tt-main">
+        <div className="tt-side">
+          <p>Next</p>
+          <NextBlock />
+        </div>
+
+        <div className="tt-center">
+          <Board />
+          {!active && (
+            <div className="tt-message">
+              <h2>{gameOver ? theme.gameOverText : theme.pausedText}</h2>
+            </div>
+          )}
+        </div>
+
+        <div className="tt-side">
+          <p>Score</p>
+          <div className="tt-score">{score}</div>
+          {!gameOver && (
+            <button
+              className="tt-round"
+              aria-label={isRunning ? "Pause" : "Resume"}
+              onClick={() => dispatch(isRunning ? pause() : resume())}
+            >
+              {isRunning ? "⏸" : "▶"}
+            </button>
+          )}
+          <button className="tt-round tt-restart" aria-label="Restart" onClick={() => dispatch(restart())}>
+            🔁
+          </button>
+        </div>
+      </div>
+
+      <div className="tt-controls">
+        <button disabled={!active} aria-label="Left" onClick={() => dispatch(moveLeft())}>◀</button>
+        <button disabled={!active} aria-label="Rotate" onClick={() => dispatch(rotate())}>⟳</button>
+        <button disabled={!active} aria-label="Down" onClick={() => dispatch(moveDown())}>▼</button>
+        <button disabled={!active} aria-label="Right" onClick={() => dispatch(moveRight())}>▶</button>
+      </div>
+      <p className="tt-hint">Keyboard: ← → move · ↑ rotate · ↓ drop · space pause</p>
+
+      {theme.mascot && <img className="tt-mascot" src={theme.mascot} alt="" />}
+    </div>
+  );
+}

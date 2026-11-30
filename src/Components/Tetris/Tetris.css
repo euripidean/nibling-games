@@ -1,0 +1,66 @@
+.tt {
+  --tt-tile: 25px;
+  min-height: 100vh;
+  padding: 1rem;
+  position: relative;
+  color: var(--tt-text);
+  text-align: center;
+}
+@media (max-width: 768px) { .tt { --tt-tile: 22px; } }
+@media (max-width: 480px) { .tt { --tt-tile: 18px; } }
+
+.tt-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.tt-topbar a { color: var(--tt-text); font-weight: bold; }
+.tt-themes { display: flex; gap: .5rem; }
+.tt-themes button { background: #fff; color: #222; border: 3px solid transparent; }
+.tt-themes button.active { border-color: #222; }
+
+.tt-header img { max-width: min(420px, 90%); }
+.tt-header h1 { text-transform: uppercase; margin: .5rem 0; }
+
+.tt-main {
+  display: flex; justify-content: center; align-items: flex-start;
+  gap: calc(var(--tt-tile) * 0.8); margin: 1rem 0;
+}
+.tt-side { width: calc(var(--tt-tile) * 4); display: flex; flex-direction: column; align-items: center; }
+.tt-side p { margin: 0 0 .25rem; text-transform: uppercase; font-weight: bold; }
+.tt-score { font-size: 2rem; font-weight: bold; }
+
+.tt-center { position: relative; }
+.tt-board {
+  display: grid;
+  grid-template-columns: repeat(10, var(--tt-tile));
+  border: 3px solid rgba(0, 0, 0, .5);
+}
+.tt-next { display: grid; grid-template-columns: repeat(4, var(--tt-tile)); }
+.tt-square {
+  width: var(--tt-tile); height: var(--tt-tile);
+  border: .5px solid rgba(0, 0, 0, .25);
+}
+.tt-color-0 { background: var(--tt-color-0); }
+.tt-color-1 { background: var(--tt-color-1); }
+.tt-color-2 { background: var(--tt-color-2); }
+.tt-color-3 { background: var(--tt-color-3); }
+.tt-color-4 { background: var(--tt-color-4); }
+.tt-color-5 { background: var(--tt-color-5); }
+.tt-color-6 { background: var(--tt-color-6); }
+.tt-color-7 { background: var(--tt-color-7); }
+
+.tt-message {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(255, 255, 255, .55);
+}
+.tt-message h2 { margin: 0; font-size: 2rem; text-transform: uppercase; color: #111; text-shadow: 2px 2px 4px #fff; }
+
+.tt-round { width: 4.5em; height: 4.5em; margin: .4rem 0; border-radius: 50%; font-size: 1.4rem; padding: 0; background: var(--tt-button); color: #111; }
+.tt-restart { background: #c8102e; }
+
+.tt-controls { display: flex; justify-content: center; gap: .75rem; }
+.tt-controls button {
+  width: 4.5rem; height: 3.5rem; font-size: 1.8rem; padding: 0;
+  background: var(--tt-button); color: #111;
+}
+.tt-hint { font-size: .85rem; opacity: .85; }
+
+.tt-mascot { position: fixed; bottom: 0; left: 0; height: 40%; pointer-events: none; }
+@media (max-width: 900px) { .tt-mascot { display: none; } }

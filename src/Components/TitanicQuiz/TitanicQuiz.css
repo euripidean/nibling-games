@@ -1,0 +1,29 @@
+.tq {
+  min-height: 100vh;
+  background: linear-gradient(#0b1d3a, #14395f 60%, #1d5b82);
+  color: #f4efe1;
+  padding: 1rem;
+}
+.tq-wrap { max-width: 720px; margin: 0 auto; }
+.tq h1 { text-align: center; color: #f2d98c; }
+.tq-top { display: flex; justify-content: space-between; align-items: center; }
+.tq-top a { color: #f4efe1; }
+.tq-panel {
+  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid #f2d98c;
+  border-radius: 16px;
+  padding: 1.25rem;
+}
+.tq-progress { font-size: 0.95rem; opacity: 0.85; }
+.tq-options { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.tq-option {
+  background: #f4efe1; color: #0b1d3a; text-align: left; font-size: 1.1rem;
+  border: 3px solid transparent;
+}
+.tq-option:disabled { opacity: 1; }
+.tq-option.correct { background: #2e9e5b; color: #fff; }
+.tq-option.wrong { background: #c0392b; color: #fff; }
+.tq-fact { background: rgba(0, 0, 0, 0.25); border-radius: 12px; padding: 0.9rem; line-height: 1.4; }
+.tq-fact button { margin-top: 0.75rem; background: #f2d98c; color: #0b1d3a; }
+.tq-result { text-align: center; }
+.tq-rank { font-size: 1.4rem; }

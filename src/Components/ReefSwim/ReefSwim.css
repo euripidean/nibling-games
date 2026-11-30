@@ -1,0 +1,31 @@
+.rs {
+  min-height: 100vh;
+  background: #063a5c;
+  color: #fff;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.rs-top {
+  width: min(400px, 100%);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+.rs-top a { color: #fff; }
+.rs-stage { position: relative; width: min(400px, 100%, calc((100vh - 5rem) * 2 / 3)); }
+.rs-stage svg {
+  display: block; width: 100%; height: auto;
+  border-radius: 16px; touch-action: manipulation; user-select: none; cursor: pointer;
+}
+.rs-overlay {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; text-align: center; gap: 0.5rem;
+  padding: 1rem; background: rgba(0, 40, 70, 0.55); border-radius: 16px; pointer-events: none;
+}
+.rs-overlay h2 { font-size: 2.2rem; margin: 0; }
+.rs-overlay button { pointer-events: auto; }
+.rs-bubble { fill: rgba(255, 255, 255, 0.35); animation: rs-rise 8s linear infinite; }
+@keyframes rs-rise { to { transform: translateY(-640px); } }
