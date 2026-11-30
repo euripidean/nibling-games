@@ -106,13 +106,23 @@ export const QUESTIONS = [
   {
     id: "andrews",
     text: "Which of Titanic's designers sailed on her maiden voyage to check everything was working?",
-    options: ["Thomas Andrews", "Isambard Brunel", "Henry Ford", "Guglielmo Marconi"],
+    options: [
+      "Thomas Andrews",
+      "Isambard Brunel",
+      "Henry Ford",
+      "Guglielmo Marconi",
+    ],
     fact: "Thomas Andrews was in charge of the design department at Harland and Wolff. He was on board with a notebook full of ideas for improvements, and he did not survive the sinking.",
   },
   {
     id: "ismay",
     text: "Which boss of the White Star Line was a passenger on Titanic's maiden voyage?",
-    options: ["J. Bruce Ismay", "Charles Lightoller", "Harold Bride", "William Murdoch"],
+    options: [
+      "J. Bruce Ismay",
+      "Charles Lightoller",
+      "Harold Bride",
+      "William Murdoch",
+    ],
     fact: "J. Bruce Ismay was the chairman of the White Star Line. He survived the sinking, but was blamed by many people afterwards.",
   },
   {
@@ -129,20 +139,35 @@ export const QUESTIONS = [
   {
     id: "marconi",
     text: "Which company employed Titanic's wireless operators?",
-    options: ["The Marconi Company", "The White Star Line", "The Royal Navy", "The Post Office"],
+    options: [
+      "The Marconi Company",
+      "The White Star Line",
+      "The Royal Navy",
+      "The Post Office",
+    ],
     fact: "Phillips and Bride worked for the Marconi Company, not for the White Star Line. Much of their time was spent sending passengers' private messages.",
   },
   {
     id: "murdoch",
     text: "Which officer was in charge on the bridge when the iceberg was hit?",
-    options: ["William Murdoch", "Henry Wilde", "Joseph Boxhall", "Harold Lowe"],
+    options: [
+      "William Murdoch",
+      "Henry Wilde",
+      "Joseph Boxhall",
+      "Harold Lowe",
+    ],
     fact: "First Officer William Murdoch ordered the ship to turn and the engines to be reversed, but there was too little time. He did not survive.",
   },
   {
     id: "fleet",
     text: "Which lookout spotted the iceberg and rang the warning bell three times?",
-    options: ["Frederick Fleet", "Jack Phillips", "Harold Bride", "Charles Lightoller"],
-    fact: "Frederick Fleet then telephoned the bridge and said, \"Iceberg right ahead!\" He survived the sinking.",
+    options: [
+      "Frederick Fleet",
+      "Jack Phillips",
+      "Harold Bride",
+      "Charles Lightoller",
+    ],
+    fact: 'Frederick Fleet then telephoned the bridge and said, "Iceberg right ahead!" He survived the sinking.',
   },
   {
     id: "lookouts",
@@ -153,19 +178,34 @@ export const QUESTIONS = [
   {
     id: "lightoller",
     text: "Who was the most senior Titanic officer to survive?",
-    options: ["Charles Lightoller", "William Murdoch", "Edward Smith", "Henry Wilde"],
+    options: [
+      "Charles Lightoller",
+      "William Murdoch",
+      "Edward Smith",
+      "Henry Wilde",
+    ],
     fact: "Second Officer Charles Lightoller was the most senior officer to survive. He helped load lifeboats and was rescued from an upturned collapsible boat.",
   },
   {
     id: "lowe",
     text: "Which officer took a lifeboat back to search for people in the water?",
-    options: ["Harold Lowe", "Charles Lightoller", "William Murdoch", "Herbert Pitman"],
+    options: [
+      "Harold Lowe",
+      "Charles Lightoller",
+      "William Murdoch",
+      "Herbert Pitman",
+    ],
     fact: "Fifth Officer Harold Lowe collected people from other boats, then rowed back to the wreck site. He was the only officer to go back, and he rescued four people from the water.",
   },
   {
     id: "phillips",
     text: "Which wireless operator stayed at his post sending messages until the very end?",
-    options: ["Jack Phillips", "Harold Bride", "Frederick Fleet", "Joseph Boxhall"],
+    options: [
+      "Jack Phillips",
+      "Harold Bride",
+      "Frederick Fleet",
+      "Joseph Boxhall",
+    ],
     fact: "Jack Phillips kept sending distress calls even after Captain Smith told the crew they could leave. He died that night.",
   },
   {
@@ -176,7 +216,7 @@ export const QUESTIONS = [
   },
   {
     id: "smith-nickname",
-    text: "Captain Smith was nicknamed \"The Millionaires' Captain\". Why?",
+    text: 'Captain Smith was nicknamed "The Millionaires\' Captain". Why?',
     options: [
       "Rich passengers liked to sail with him",
       "He owned the White Star Line",
@@ -188,14 +228,19 @@ export const QUESTIONS = [
   {
     id: "pirrie",
     text: "Who was the chairman of Harland and Wolff, the company that built Titanic?",
-    options: ["Lord Pirrie", "Captain Smith", "J. P. Morgan", "Guglielmo Marconi"],
+    options: [
+      "Lord Pirrie",
+      "Captain Smith",
+      "J. P. Morgan",
+      "Guglielmo Marconi",
+    ],
     fact: "Lord Pirrie planned the Olympic-class ships with J. Bruce Ismay. He was too ill to join Titanic on her maiden voyage.",
   },
   {
     id: "jessop",
     text: "Which stewardess survived the Olympic collision in 1911, the Titanic sinking, and the sinking of Britannic?",
     options: ["Violet Jessop", "Millvina Dean", "Eva Hart", "Margaret Brown"],
-    fact: "Violet Jessop was nicknamed \"Miss Unsinkable\". She survived all three of the White Star Line's great disasters.",
+    fact: 'Violet Jessop was nicknamed "Miss Unsinkable". She survived all three of the White Star Line\'s great disasters.',
   },
   {
     id: "dean",
@@ -212,13 +257,23 @@ export const QUESTIONS = [
   {
     id: "joughin",
     text: "Which member of the crew, the chief baker, survived for about two hours in the freezing water?",
-    options: ["Charles Joughin", "Wallace Hartley", "Harold Bride", "Frederick Fleet"],
+    options: [
+      "Charles Joughin",
+      "Wallace Hartley",
+      "Harold Bride",
+      "Frederick Fleet",
+    ],
     fact: "Charles Joughin was rescued by a lifeboat after floating for a long time. Many people think his survival was a mix of luck and a very determined spirit.",
   },
   {
     id: "browne",
     text: "Which young trainee priest took famous photos on board and left the ship at Queenstown?",
-    options: ["Francis Browne", "Thomas Andrews", "Jack Phillips", "Wallace Hartley"],
+    options: [
+      "Francis Browne",
+      "Thomas Andrews",
+      "Jack Phillips",
+      "Wallace Hartley",
+    ],
     fact: "Francis Browne took his photos and got off at Queenstown. Because he left, he survived, and his pictures are some of the last ever taken on Titanic.",
   },
 
@@ -232,13 +287,23 @@ export const QUESTIONS = [
   {
     id: "hartley",
     text: "What was the name of Titanic's bandleader?",
-    options: ["Wallace Hartley", "Jack Phillips", "Harold Bride", "Thomas Andrews"],
+    options: [
+      "Wallace Hartley",
+      "Jack Phillips",
+      "Harold Bride",
+      "Thomas Andrews",
+    ],
     fact: "Wallace Hartley played the violin and led the band. All of the musicians lost their lives.",
   },
   {
     id: "violin",
     text: "A violin linked to Titanic's bandleader was sold in 2013. About how much did it fetch?",
-    options: ["About £1.1 million", "About £100", "About £5,000", "About £50 million"],
+    options: [
+      "About £1.1 million",
+      "About £100",
+      "About £5,000",
+      "About £50 million",
+    ],
     fact: "The violin had been in an attic for years before being tested and thought to be his. It became one of the most valuable Titanic items ever sold.",
   },
 
@@ -246,19 +311,34 @@ export const QUESTIONS = [
   {
     id: "named-for",
     text: "Titanic was named after the Titans. Who were they?",
-    options: ["Giants in Greek mythology", "Famous sea captains", "Roman emperors", "A group of explorers"],
+    options: [
+      "Giants in Greek mythology",
+      "Famous sea captains",
+      "Roman emperors",
+      "A group of explorers",
+    ],
     fact: "The Titans were enormous, powerful gods in ancient Greek stories. The name fitted the largest ship in the world.",
   },
   {
     id: "rms",
-    text: "What does \"RMS\" in RMS Titanic stand for?",
-    options: ["Royal Mail Ship", "Royal Merchant Steamer", "Really Mighty Ship", "Regal Marine Service"],
+    text: 'What does "RMS" in RMS Titanic stand for?',
+    options: [
+      "Royal Mail Ship",
+      "Royal Merchant Steamer",
+      "Really Mighty Ship",
+      "Regal Marine Service",
+    ],
     fact: "She carried mail across the Atlantic. She had a sorting room on board with postal clerks and more than 3,000 bags of mail.",
   },
   {
     id: "white-star",
     text: "Which shipping company ran the Titanic?",
-    options: ["White Star Line", "Cunard Line", "Blue Funnel Line", "Royal Mail Line"],
+    options: [
+      "White Star Line",
+      "Cunard Line",
+      "Blue Funnel Line",
+      "Royal Mail Line",
+    ],
     fact: "White Star Line was famous for comfort and luxury. Its rival, Cunard, was better known for speed.",
   },
   {
@@ -281,7 +361,12 @@ export const QUESTIONS = [
   {
     id: "funnels-trains",
     text: "Titanic's funnels were so wide that you could drive what through them?",
-    options: ["Two railway trains", "A single bicycle", "A fleet of boats", "A giant whale"],
+    options: [
+      "Two railway trains",
+      "A single bicycle",
+      "A fleet of boats",
+      "A giant whale",
+    ],
     fact: "Each funnel was about 6.7 metres across. The story is that two locomotives could have fitted side by side inside one.",
   },
   {
@@ -299,13 +384,23 @@ export const QUESTIONS = [
   {
     id: "launch-time",
     text: "About how long did it take for Titanic's hull to slide into the water at her launch?",
-    options: ["About one minute", "About one hour", "About ten minutes", "About a whole day"],
+    options: [
+      "About one minute",
+      "About one hour",
+      "About ten minutes",
+      "About a whole day",
+    ],
     fact: "It took about 62 seconds in front of a crowd of around 100,000 people. Over 20 tonnes of tallow, soap and oil were used to make the hull slide.",
   },
   {
     id: "width",
     text: "About how wide was Titanic?",
-    options: ["About 28 metres", "About 10 metres", "About 60 metres", "About 100 metres"],
+    options: [
+      "About 28 metres",
+      "About 10 metres",
+      "About 60 metres",
+      "About 100 metres",
+    ],
     fact: "She was about 28 metres (92 feet) wide. That's wider than a tennis court is long.",
   },
   {
@@ -335,7 +430,12 @@ export const QUESTIONS = [
   {
     id: "compartments",
     text: "Titanic's hull was split into 16 sections to keep out water. What were they called?",
-    options: ["Watertight compartments", "Rubber rooms", "Life chambers", "Sealed bays"],
+    options: [
+      "Watertight compartments",
+      "Rubber rooms",
+      "Life chambers",
+      "Sealed bays",
+    ],
     fact: "She could have floated with four compartments flooded. The iceberg opened up the first five, which was too many.",
   },
   {
@@ -359,12 +459,17 @@ export const QUESTIONS = [
   {
     id: "squash",
     text: "Which sports court did Titanic have for first-class passengers?",
-    options: ["A squash court", "A basketball court", "A tennis court", "An ice rink"],
+    options: [
+      "A squash court",
+      "A basketball court",
+      "A tennis court",
+      "An ice rink",
+    ],
     fact: "There was a squash court on the lower decks. The ship also had a gym, a swimming pool and a Turkish bath.",
   },
   {
     id: "camel",
-    text: "Titanic's gym had an \"electric ...\" that people could ride for exercise. What animal was it?",
+    text: 'Titanic\'s gym had an "electric ..." that people could ride for exercise. What animal was it?',
     options: ["A camel", "An elephant", "A dolphin", "A kangaroo"],
     fact: "Passengers could ride a mechanical camel and a mechanical horse in the gym. They were early exercise machines.",
   },
@@ -401,8 +506,13 @@ export const QUESTIONS = [
   {
     id: "unsinkable",
     text: "What did a shipbuilding magazine call Titanic before she sailed?",
-    options: ["Practically unsinkable", "Fastest ship ever", "A floating hotel", "Too big to sail"],
-    fact: "The Shipbuilder magazine called her \"practically unsinkable\" because of her watertight compartments. People repeated this, and it became a famous myth.",
+    options: [
+      "Practically unsinkable",
+      "Fastest ship ever",
+      "A floating hotel",
+      "Too big to sail",
+    ],
+    fact: 'The Shipbuilder magazine called her "practically unsinkable" because of her watertight compartments. People repeated this, and it became a famous myth.',
   },
 
   // ---- Voyage ----
@@ -444,19 +554,34 @@ export const QUESTIONS = [
   {
     id: "speed",
     text: "About how fast was Titanic going when she hit the iceberg?",
-    options: ["About 22 knots (around 41 km/h)", "About 5 knots (around 9 km/h)", "About 60 knots (around 110 km/h)", "She was stopped"],
+    options: [
+      "About 22 knots (around 41 km/h)",
+      "About 5 knots (around 9 km/h)",
+      "About 60 knots (around 110 km/h)",
+      "She was stopped",
+    ],
     fact: "She was sailing at about 22 knots. That's a good speed for a ship her size, but it's hard to turn a ship that big in time.",
   },
   {
     id: "seconds",
     text: "About how long did the crew have between spotting the iceberg and hitting it?",
-    options: ["About 37 seconds", "About 5 minutes", "About 1 second", "About half an hour"],
+    options: [
+      "About 37 seconds",
+      "About 5 minutes",
+      "About 1 second",
+      "About half an hour",
+    ],
     fact: "It was only around 37 seconds. That wasn't long enough for such a huge ship to turn away.",
   },
   {
     id: "side",
     text: "Which side of Titanic scraped along the iceberg?",
-    options: ["Starboard (right)", "Port (left)", "The bottom", "The front, head-on"],
+    options: [
+      "Starboard (right)",
+      "Port (left)",
+      "The bottom",
+      "The front, head-on",
+    ],
     fact: "She didn't hit head-on. She scraped along her starboard side, which popped rivets and opened gaps in the hull below the waterline.",
   },
   {
@@ -490,20 +615,35 @@ export const QUESTIONS = [
   {
     id: "water-temp",
     text: "About how cold was the sea water when Titanic sank?",
-    options: ["About -2 °C (28 °F)", "About 10 °C (50 °F)", "About 20 °C (68 °F)", "About 30 °C (86 °F)"],
+    options: [
+      "About -2 °C (28 °F)",
+      "About 10 °C (50 °F)",
+      "About 20 °C (68 °F)",
+      "About 30 °C (86 °F)",
+    ],
     fact: "Sea water freezes at a lower temperature than fresh water. It was so cold that people could survive for only a short time.",
   },
   {
     id: "sink-time",
     text: "About how long did Titanic take to sink after hitting the iceberg?",
-    options: ["About 2 hours 40 minutes", "About 20 minutes", "About 12 hours", "About 3 days"],
+    options: [
+      "About 2 hours 40 minutes",
+      "About 20 minutes",
+      "About 12 hours",
+      "About 3 days",
+    ],
     fact: "She hit the iceberg at about 11:40 pm and sank at about 2:20 am. That gave very little time to get everyone to safety.",
   },
   {
     id: "women-children",
     text: "What rule was used for loading the lifeboats?",
-    options: ["Women and children first", "Oldest first", "First class first", "Strongest first"],
-    fact: "Officers tried to follow \"women and children first\". On one side of the ship, men were also allowed in when no more women or children were nearby.",
+    options: [
+      "Women and children first",
+      "Oldest first",
+      "First class first",
+      "Strongest first",
+    ],
+    fact: 'Officers tried to follow "women and children first". On one side of the ship, men were also allowed in when no more women or children were nearby.',
   },
   {
     id: "lifeboat-capacity",
@@ -543,13 +683,23 @@ export const QUESTIONS = [
   {
     id: "carpathia-distance",
     text: "About how far away was Carpathia when she heard Titanic's calls for help?",
-    options: ["About 93 km (58 miles)", "About 3 km (2 miles)", "About 500 km (300 miles)", "About 1,000 km (600 miles)"],
+    options: [
+      "About 93 km (58 miles)",
+      "About 3 km (2 miles)",
+      "About 500 km (300 miles)",
+      "About 1,000 km (600 miles)",
+    ],
     fact: "Carpathia was about 58 miles away. She turned around at once and raced to the scene.",
   },
   {
     id: "rostron",
     text: "Which Carpathia captain pushed his ship faster than ever to save survivors?",
-    options: ["Arthur Rostron", "Edward Smith", "Stanley Lord", "Charles Lightoller"],
+    options: [
+      "Arthur Rostron",
+      "Edward Smith",
+      "Stanley Lord",
+      "Charles Lightoller",
+    ],
     fact: "Captain Arthur Rostron ordered heating and hot water to be turned off so all the steam went to the engines. Carpathia reached the lifeboats at about four in the morning.",
   },
   {
@@ -567,7 +717,12 @@ export const QUESTIONS = [
   {
     id: "newfoundland",
     text: "Which Canadian island is closest to where Titanic sank?",
-    options: ["Newfoundland", "Vancouver Island", "Baffin Island", "Prince Edward Island"],
+    options: [
+      "Newfoundland",
+      "Vancouver Island",
+      "Baffin Island",
+      "Prince Edward Island",
+    ],
     fact: "She sank on a part of the Atlantic called the Grand Banks, south-east of Newfoundland.",
   },
   {
@@ -587,7 +742,12 @@ export const QUESTIONS = [
   {
     id: "ice-patrol",
     text: "Which group was created in 1914 to watch for icebergs in the Atlantic?",
-    options: ["The International Ice Patrol", "The Iceberg Police", "The North Sea Watch", "The Polar Navy"],
+    options: [
+      "The International Ice Patrol",
+      "The Iceberg Police",
+      "The North Sea Watch",
+      "The Polar Navy",
+    ],
     fact: "The International Ice Patrol still tracks icebergs today, and warns ships if any are in their path.",
   },
   {
@@ -628,7 +788,7 @@ export const QUESTIONS = [
   },
   {
     id: "rusticles",
-    text: "What are \"rusticles\" on the Titanic wreck?",
+    text: 'What are "rusticles" on the Titanic wreck?',
     options: [
       "Icicle-shaped rust formations made by bacteria",
       "A type of deep-sea fish",
@@ -662,7 +822,12 @@ export const QUESTIONS = [
   {
     id: "belfast-cranes",
     text: "What are the names of the two giant yellow cranes at Belfast's shipyard?",
-    options: ["Samson and Goliath", "Romulus and Remus", "Hercules and Atlas", "Castor and Pollux"],
+    options: [
+      "Samson and Goliath",
+      "Romulus and Remus",
+      "Hercules and Atlas",
+      "Castor and Pollux",
+    ],
     fact: "Samson and Goliath were built long after Titanic, but they stand where she was built and are famous Belfast landmarks.",
   },
 
@@ -670,7 +835,12 @@ export const QUESTIONS = [
   {
     id: "cameron",
     text: "Who directed the 1997 movie Titanic?",
-    options: ["James Cameron", "Steven Spielberg", "George Lucas", "Peter Jackson"],
+    options: [
+      "James Cameron",
+      "Steven Spielberg",
+      "George Lucas",
+      "Peter Jackson",
+    ],
     fact: "James Cameron also dived down to the real wreck many times to film and explore it.",
   },
   {
