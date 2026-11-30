@@ -7,6 +7,12 @@ import reducer, {
   GRAVITY,
   H,
   hitsCoral,
+  hitsJelly,
+  SONG_EVERY,
+  SONG_TICKS,
+  JELLY_FREE,
+  seahorsePhrase,
+  JELLY_R,
   flap,
   restart,
   startState,
@@ -98,5 +104,113 @@ describe("seabed and restart", () => {
     expect(s.status).toBe("ready");
     expect(s.score).toBe(0);
     expect(s.best).toBe(7);
+  });
+});
+
+describe("jellyfish", () => {
+  const jelly = (x, baseY) => ({ id: 9, x, baseY, phase: 0 });
+
+  it("floats in between coral columns, but not before the first one", () => {
+    const first = reducer(playing({ sinceSpawn: 1000 }), tick(0.5, 0.1));
+    expect(first.jellies).toHaveLength(0);
+    const second = reducer({ ...first, sinceSpawn: 1000 }, tick(0.5, 0.1));
+    expect(second.jellies).toHaveLength(1);
+  });
+
+  it("a new jellyfish survives the next tick while still off-screen", () => {
+    const first = reducer(playing({ sinceSpawn: 1000 }), tick(0.5, 0.1));
+    const second = reducer({ ...first, sinceSpawn: 1000 }, tick(0.5, 0.1));
+    expect(reducer(second, tick(0.5, 0.99)).jellies).toHaveLength(1);
+  });
+
+  it("sometimes leaves the water clear", () => {
+    const first = reducer(playing({ sinceSpawn: 1000 }), tick(0.5, 0.1));
+    const second = reducer({ ...first, sinceSpawn: 1000 }, tick(0.5, 0.99));
+    expect(second.jellies).toHaveLength(0);
+  });
+
+  it("drifts left and bobs", () => {
+    const next = reducer(playing({ jellies: [jelly(300, 200)] }), tick(0.5, 0.99));
+    expect(next.jellies[0].x).toBeLessThan(300);
+    expect(next.jellies[0].phase).toBeGreaterThan(0);
+  });
+
+  it("touching a jellyfish ends the game", () => {
+    const state = playing({ y: 200, vy: 0, jellies: [jelly(SWIMMER_X + JELLY_R, 200)] });
+    expect(reducer(state, tick(0.5, 0.99)).status).toBe("over");
+  });
+
+  it("hitsJelly misses a distant jellyfish", () => {
+    expect(hitsJelly(100, jelly(SWIMMER_X + 200, 100))).toBe(false);
+  });
+});
+
+describe("seahorse song", () => {
+  const jelly = { id: 9, x: 250, baseY: 200, phase: 0 };
+
+  it("a seahorse arrives every 4 screens", () => {
+    const before = reducer(playing({ distance: SONG_EVERY - 10 }), tick(0.5, 0.99));
+    expect(before.seahorse).toBeNull();
+    const after = reducer(playing({ distance: SONG_EVERY - 1 }), tick(0.5, 0.99));
+    expect(after.songsPlayed).toBe(1);
+  });
+
+  it("jellyfish flee when the song starts and stop being dangerous", () => {
+    let state = playing({
+      y: 200,
+      jellies: [{ ...jelly, x: SWIMMER_X }],
+      seahorse: { x: 321, phase: "arriving", age: 0 },
+      songsPlayed: 1,
+    });
+    state = reducer(state, tick(0.5, 0.99));
+    expect(state.seahorse.phase).toBe("singing");
+    expect(state.jellies[0].fleeing).toBe(true);
+    expect(state.status).toBe("playing");
+  });
+
+  it("no new jellyfish appear while the seahorse is around", () => {
+    const state = playing({
+      sinceSpawn: 1000,
+      nextId: 5,
+      seahorse: { x: 200, phase: "singing", age: 0 },
+      songsPlayed: 1,
+    });
+    expect(reducer(state, tick(0.5, 0.1)).jellies).toHaveLength(0);
+  });
+
+  it("the seahorse leaves after the song", () => {
+    const state = playing({ seahorse: { x: 200, phase: "singing", age: SONG_TICKS - 1 }, songsPlayed: 1 });
+    expect(reducer(state, tick(0.5, 0.99)).seahorse.phase).toBe("leaving");
+  });
+
+  it("jellyfish stay away for a while after the song, then return", () => {
+    const singingNow = playing({
+      distance: 5000,
+      songsPlayed: 1,
+      jellyFreeUntil: 0,
+      seahorse: { x: 321, phase: "arriving", age: 0 },
+    });
+    const state = reducer(singingNow, tick(0.5, 0.99));
+    expect(state.jellyFreeUntil).toBeGreaterThan(state.distance + JELLY_FREE - 10);
+    const during = reducer({ ...state, seahorse: null, sinceSpawn: 1000, nextId: 5 }, tick(0.5, 0.1));
+    expect(during.jellies).toHaveLength(0);
+    const after = reducer(
+      { ...state, seahorse: null, distance: state.jellyFreeUntil, sinceSpawn: 1000, nextId: 5 },
+      tick(0.5, 0.1),
+    );
+    expect(after.jellies).toHaveLength(1);
+  });
+
+  it("the seahorse says different things as the visit goes on", () => {
+    const at = (phase, age = 0) => seahorsePhrase({ x: 0, phase, age });
+    const phrases = new Set([
+      at("arriving"),
+      at("singing", 0),
+      at("singing", SONG_TICKS / 2),
+      at("singing", SONG_TICKS - 1),
+      at("leaving"),
+    ]);
+    expect(phrases.size).toBe(5);
+    expect(seahorsePhrase(null)).toBe("");
   });
 });

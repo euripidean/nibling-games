@@ -27,5 +27,45 @@
 }
 .rs-overlay h2 { font-size: 2.2rem; margin: 0; }
 .rs-overlay button { pointer-events: auto; }
-.rs-bubble { fill: rgba(255, 255, 255, 0.35); animation: rs-rise 8s linear infinite; }
-@keyframes rs-rise { to { transform: translateY(-640px); } }
+.rs-bubble { animation: rs-rise linear infinite; }
+.rs-bubble-sway { fill: rgba(255, 255, 255, 0.35); stroke: rgba(255, 255, 255, 0.5); animation: rs-wobble ease-in-out infinite alternate; }
+@keyframes rs-rise { to { transform: translateY(-660px); } }
+@keyframes rs-wobble { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
+
+.rs-sway { transform-box: fill-box; animation: rs-skew 3.5s ease-in-out infinite alternate; }
+.rs-sway-top { transform-origin: top center; }
+.rs-sway-bottom { transform-origin: bottom center; }
+@keyframes rs-skew { from { transform: skewX(-1.5deg) scaleX(0.98); } to { transform: skewX(1.5deg) scaleX(1.02); } }
+.rs-polyp { transform-box: fill-box; transform-origin: center; animation: rs-pulse 1.6s ease-in-out infinite; }
+@keyframes rs-pulse { 50% { transform: scale(1.6); opacity: 0.5; } }
+
+.rs-tail { transform-box: fill-box; transform-origin: right center; animation: rs-flick 0.35s ease-in-out infinite alternate; }
+@keyframes rs-flick { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+.rs-fin { transform-box: fill-box; transform-origin: bottom center; animation: rs-flick 0.5s ease-in-out infinite alternate; }
+
+.rs-jelly-bell { filter: drop-shadow(0 0 5px #7df9ff); }
+.rs-jelly-aura { animation: rs-glow 1.4s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: center; }
+@keyframes rs-glow { from { opacity: 0.5; transform: scale(0.9); } to { opacity: 1; transform: scale(1.15); } }
+.rs-spark { animation: rs-twinkle 1s ease-in-out infinite alternate; }
+@keyframes rs-twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+
+.rs-horse { animation: rs-bob 0.9s ease-in-out infinite alternate; }
+.rs-note { animation: rs-note 2.4s ease-out infinite; opacity: 0; }
+@keyframes rs-note { 0% { opacity: 0; transform: translate(0, 0); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50px, -45px); } }
+
+@keyframes rs-bob { to { transform: translateY(-5px) scaleY(1.1); } }
+.rs-jelly { transform-box: fill-box; transform-origin: center; animation: rs-bob 0.8s ease-in-out infinite alternate; }
+.rs-tentacle { animation: rs-bob 1s ease-in-out infinite alternate; }
+
+.rs-kelp { opacity: 0.85; animation: rs-kelp-sway 4s ease-in-out infinite alternate; }
+@keyframes rs-kelp-sway { from { transform: skewX(-5deg); } to { transform: skewX(5deg); } }
+
+.rs-critter { animation: rs-cross linear infinite; }
+@keyframes rs-cross { from { transform: translateX(480px); } to { transform: translateX(-60px); } }
+.rs-crab-body { animation: rs-scuttle 9s ease-in-out infinite alternate; }
+@keyframes rs-scuttle { from { transform: translateX(60px); } to { transform: translateX(300px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .rs-sway, .rs-kelp, .rs-horse, .rs-note, .rs-jelly, .rs-jelly-aura, .rs-spark, .rs-tentacle, .rs-crab-body, .rs-critter, .rs-polyp, .rs-tail, .rs-fin, .rs-bubble-sway { animation: none; }
+  .rs-note { opacity: 1; }
+}
