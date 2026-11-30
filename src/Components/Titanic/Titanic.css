@@ -1,0 +1,24 @@
+.tscene { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+.tscene-star { position: absolute; background: #fff; border-radius: 50%; animation: tscene-twinkle 2.5s ease-in-out infinite alternate; }
+@keyframes tscene-twinkle { from { opacity: 0.2; } to { opacity: 1; } }
+.tscene-moon {
+  position: absolute; top: 8%; right: 10%; width: 70px; height: 70px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fffbe6, #f2e7b3 70%);
+  box-shadow: 0 0 40px 12px rgba(255, 245, 190, 0.35);
+}
+.tscene-iceberg { position: absolute; bottom: 7%; right: 4%; width: min(26vw, 200px); filter: drop-shadow(0 0 12px rgba(180, 230, 255, .5)); }
+.tscene-ship { position: absolute; bottom: 9%; width: 190px; animation: tscene-sail 70s linear infinite, tscene-bob 3s ease-in-out infinite alternate; }
+@keyframes tscene-sail { from { left: -220px; } to { left: 100%; } }
+@keyframes tscene-bob { from { margin-bottom: 0; transform: rotate(-1deg); } to { margin-bottom: 6px; transform: rotate(1deg); } }
+.tscene-wave { position: absolute; left: 0; bottom: 0; width: 200%; height: 12%; animation: tscene-roll 9s linear infinite; }
+.tscene-wave-back { bottom: 3%; animation-duration: 14s; animation-direction: reverse; }
+@keyframes tscene-roll { to { transform: translateX(-50%); } }
+
+.ts { display: block; }
+.ts-smoke { animation: ts-puff 2.8s ease-out infinite; transform-box: fill-box; }
+@keyframes ts-puff { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(14px, -16px); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tscene-star, .tscene-ship, .tscene-wave, .ts-smoke { animation: none; }
+  .tscene-ship { left: 8%; }
+}

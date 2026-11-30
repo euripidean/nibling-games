@@ -14,6 +14,8 @@ import {
 } from "../../features/tetris/tetrisSlice";
 import { shapes } from "../../features/tetris/tetrisUtils";
 import { THEMES } from "../../features/tetris/themes";
+import TitanicScene from "../Titanic/TitanicScene";
+import TitanicShip from "../Titanic/TitanicShip";
 import "./Tetris.css";
 
 const Square = ({ color }) => <div className={`tt-square tt-color-${color}`} />;
@@ -35,6 +37,28 @@ function Board() {
         })
       )}
     </div>
+  );
+}
+
+const ICON_PATHS = {
+  pause: <path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor" stroke="none" />,
+  play: <path d="M8 5l11 7-11 7z" fill="currentColor" stroke="none" />,
+  restart: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.6-5.9" />
+      <path d="M20 4v5h-5" />
+    </>
+  ),
+  left: <path d="M15 5l-8 7 8 7z" fill="currentColor" stroke="none" />,
+  right: <path d="M9 5l8 7-8 7z" fill="currentColor" stroke="none" />,
+  down: <path d="M5 9l7 8 7-8z" fill="currentColor" stroke="none" />,
+};
+
+function Icon({ name }) {
+  return (
+    <svg className="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {ICON_PATHS[name]}
+    </svg>
   );
 }
 
@@ -91,7 +115,8 @@ export default function Tetris() {
   };
 
   return (
-    <div className="tt" style={style}>
+    <div className={`tt ${theme.className ?? ""}`} style={style}>
+      {theme.scene && <TitanicScene sailing={false} />}
       <div className="tt-topbar">
         <Link to="/">← All games</Link>
         <div className="tt-themes">
@@ -108,12 +133,19 @@ export default function Tetris() {
       </div>
 
       <header className="tt-header">
-        {theme.header ? <img src={theme.header} alt={theme.title} /> : <h1>{theme.title}</h1>}
+        {theme.header ? (
+          <img src={theme.header} alt={theme.title} />
+        ) : (
+          <>
+            {theme.scene && <TitanicShip className="tt-ship" />}
+            <h1>{theme.title}</h1>
+          </>
+        )}
       </header>
 
       <div className="tt-main">
         <div className="tt-side">
-          <p>Next</p>
+          <p>{theme.nextLabel}</p>
           <NextBlock />
         </div>
 
@@ -127,7 +159,7 @@ export default function Tetris() {
         </div>
 
         <div className="tt-side">
-          <p>Score</p>
+          <p>{theme.scoreLabel}</p>
           <div className="tt-score">{score}</div>
           {!gameOver && (
             <button
@@ -135,20 +167,20 @@ export default function Tetris() {
               aria-label={isRunning ? "Pause" : "Resume"}
               onClick={() => dispatch(isRunning ? pause() : resume())}
             >
-              {isRunning ? "⏸" : "▶"}
+              <Icon name={isRunning ? "pause" : "play"} />
             </button>
           )}
           <button className="tt-round tt-restart" aria-label="Restart" onClick={() => dispatch(restart())}>
-            🔁
+            <Icon name="restart" />
           </button>
         </div>
       </div>
 
       <div className="tt-controls">
-        <button disabled={!active} aria-label="Left" onClick={() => dispatch(moveLeft())}>◀</button>
+        <button disabled={!active} aria-label="Left" onClick={() => dispatch(moveLeft())}><Icon name="left" /></button>
         <button disabled={!active} aria-label="Rotate" onClick={() => dispatch(rotate())}>⟳</button>
-        <button disabled={!active} aria-label="Down" onClick={() => dispatch(moveDown())}>▼</button>
-        <button disabled={!active} aria-label="Right" onClick={() => dispatch(moveRight())}>▶</button>
+        <button disabled={!active} aria-label="Down" onClick={() => dispatch(moveDown())}><Icon name="down" /></button>
+        <button disabled={!active} aria-label="Right" onClick={() => dispatch(moveRight())}><Icon name="right" /></button>
       </div>
       <p className="tt-hint">Keyboard: ← → move · ↑ rotate · ↓ drop · space pause</p>
 

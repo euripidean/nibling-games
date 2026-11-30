@@ -9,6 +9,7 @@
 @media (max-width: 768px) { .tt { --tt-tile: 22px; } }
 @media (max-width: 480px) { .tt { --tt-tile: 18px; } }
 
+.tt-titanic > :not(.tscene) { position: relative; z-index: 1; }
 .tt-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
 .tt-topbar a { color: var(--tt-text); font-weight: bold; }
 .tt-themes { display: flex; gap: .5rem; }
@@ -53,6 +54,7 @@
 .tt-message h2 { margin: 0; font-size: 2rem; text-transform: uppercase; color: #111; text-shadow: 2px 2px 4px #fff; }
 
 .tt-round { width: 4.5em; height: 4.5em; margin: .4rem 0; border-radius: 50%; font-size: 1.4rem; padding: 0; background: var(--tt-button); color: #111; }
+.tt-icon { width: 1.5em; height: 1.5em; display: block; margin: auto; }
 .tt-restart { background: #c8102e; }
 
 .tt-controls { display: flex; justify-content: center; gap: .75rem; }
@@ -64,3 +66,14 @@
 
 .tt-mascot { position: fixed; bottom: 0; left: 0; height: 40%; pointer-events: none; }
 @media (max-width: 900px) { .tt-mascot { display: none; } }
+
+/* Titanic skin */
+.tt-titanic .tt-header h1 { font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.15em; color: #f2d98c; text-shadow: 0 2px 8px #000; }
+.tt-titanic .tt-ship { width: min(280px, 70%); margin: 0 auto; }
+.tt-titanic .tt-board { border: 4px solid #c9a24b; border-radius: 6px; box-shadow: 0 0 24px rgba(0, 0, 0, .6); }
+.tt-titanic .tt-square { border: 1px solid rgba(0, 0, 0, .35); border-radius: 3px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18), inset 0 -3px 0 rgba(0, 0, 0, .25); }
+.tt-titanic .tt-color-0 { box-shadow: none; border-radius: 0; border-color: rgba(255, 255, 255, .04); }
+.tt-titanic .tt-message { background: rgba(5, 13, 34, .78); }
+.tt-titanic .tt-message h2 { color: #f2d98c; text-shadow: 0 2px 8px #000; font-family: Georgia, serif; }
+.tt-titanic .tt-side { background: rgba(5, 13, 34, .55); border: 2px solid #c9a24b; border-radius: 10px; padding: .75rem; box-sizing: content-box; }
+.tt-titanic .tt-hint { color: #cfe3f2; }

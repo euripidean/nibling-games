@@ -1,29 +1,41 @@
 .tq {
   min-height: 100vh;
-  background: linear-gradient(#0b1d3a, #14395f 60%, #1d5b82);
+  background: linear-gradient(#050d22, #0b1d3a 50%, #14395f);
   color: #f4efe1;
   padding: 1rem;
 }
-.tq-wrap { max-width: 720px; margin: 0 auto; }
-.tq h1 { text-align: center; color: #f2d98c; }
+.tq > :not(.tscene) { position: relative; z-index: 1; }
+.tq-wrap { max-width: 720px; margin: 0 auto; position: relative; z-index: 1; }
+.tq h1 { text-align: center; color: #f2d98c; font-family: Georgia, "Times New Roman", serif; letter-spacing: 0.12em; text-transform: uppercase; text-shadow: 0 2px 8px #000; margin: 0.5rem 0 0; font-size: clamp(1.4rem, 6vw, 2.2rem); }
+.tq-voyage { position: relative; height: 84px; margin: 0 0 0.5rem; }
+.tq-voyage-ship { position: absolute; z-index: 1; bottom: 4px; width: 20%; min-width: 110px; transition: left 0.9s ease-in-out; }
+.tq-voyage-sea { position: absolute; left: 0; right: 0; bottom: 0; height: 18px; border-radius: 9px; background: repeating-linear-gradient(90deg, #12507a 0 24px, #1a6aa0 24px 48px); }
+.tq-voyage-berg { position: absolute; right: 0; bottom: 6px; width: 60px; }
 .tq-top { display: flex; justify-content: space-between; align-items: center; }
 .tq-top a { color: #f4efe1; }
 .tq-panel {
-  background: rgba(255, 255, 255, 0.1);
-  border: 2px solid #f2d98c;
-  border-radius: 16px;
+  background: rgba(5, 13, 34, 0.72);
+  border: 3px double #c9a24b;
+  border-radius: 12px;
   padding: 1.25rem;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
 }
+.tq-panel h2 { font-family: Georgia, "Times New Roman", serif; color: #fff7dc; }
 .tq-progress { font-size: 0.95rem; opacity: 0.85; }
 .tq-options { display: grid; gap: 0.6rem; margin: 1rem 0; }
 .tq-option {
   background: #f4efe1; color: #0b1d3a; text-align: left; font-size: 1.1rem;
-  border: 3px solid transparent;
+  border: 3px solid #c9a24b; font-family: Georgia, serif;
 }
 .tq-option:disabled { opacity: 1; }
 .tq-option.correct { background: #2e9e5b; color: #fff; }
 .tq-option.wrong { background: #c0392b; color: #fff; }
-.tq-fact { background: rgba(0, 0, 0, 0.25); border-radius: 12px; padding: 0.9rem; line-height: 1.4; }
+.tq-yes { color: #7be0a0; }
+.tq-no { color: #ff9b8f; }
+.tq-fact em { color: #f2d98c; }
+.tq-fact { background: rgba(0, 0, 0, 0.35); border-radius: 12px; padding: 0.9rem; line-height: 1.4; }
 .tq-fact button { margin-top: 0.75rem; background: #f2d98c; color: #0b1d3a; }
 .tq-result { text-align: center; }
 .tq-rank { font-size: 1.4rem; }
+
+@media (prefers-reduced-motion: reduce) { .tq-voyage-ship { transition: none; } }

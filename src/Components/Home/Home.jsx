@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { GAMES } from "../../games";
+import { GAMES } from "../../features/home/games";
 
 export default function Home() {
   return (
