@@ -5,6 +5,7 @@ import TitanicQuiz from "./Components/TitanicQuiz/TitanicQuiz";
 import Tetris from "./Components/Tetris/Tetris";
 import ReefSwim from "./Components/ReefSwim/ReefSwim";
 import Jigsaw from "./Components/Jigsaw/Jigsaw";
+import SeaRescue from "./Components/SeaRescue/SeaRescue";
 
 export default function App() {
   return (
@@ -15,6 +16,7 @@ export default function App() {
       <Route path="/tetris" element={<Tetris />} />
       <Route path="/reef-swim" element={<ReefSwim />} />
       <Route path="/jigsaw" element={<Jigsaw />} />
+      <Route path="/sea-rescue" element={<SeaRescue />} />
     </Routes>
   );
 }

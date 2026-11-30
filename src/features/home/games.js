@@ -30,4 +30,10 @@ export const GAMES = [
     title: "Jigsaw",
     blurb: "Turn any picture into a puzzle, timed or relaxed",
   },
+  {
+    path: "/sea-rescue",
+    emoji: "🛟",
+    title: "Sea Rescue",
+    blurb: "Help the sea creatures! A game for little ones",
+  },
 ];
