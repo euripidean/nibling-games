@@ -1,12 +1,6 @@
 // Registry of games shown on the home page.
 export const GAMES = [
   {
-    path: "/codenames",
-    emoji: "🕵️",
-    title: "Secret Agents",
-    blurb: "A word-guessing spy game for two teams",
-  },
-  {
     path: "/titanic-quiz",
     emoji: "🚢",
     title: "Titanic Quiz",
@@ -31,9 +25,9 @@ export const GAMES = [
     blurb: "Turn any picture into a puzzle, timed or relaxed",
   },
   {
-    path: "/sea-rescue",
-    emoji: "🛟",
-    title: "Sea Rescue",
-    blurb: "Help the sea creatures! A game for little ones",
+    path: "/whack-a-mole",
+    emoji: "🐰",
+    title: "Whack Peter Rabbit",
+    blurb: "Catch Peter in the garden, but leave the carrots!",
   },
 ];
