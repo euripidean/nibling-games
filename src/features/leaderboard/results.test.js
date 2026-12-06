@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+import { isBetter, scoreEvent } from "./results";
+
+describe("leaderboard results", () => {
+  it("records completed games only, with Reef Swim difficulty", () => {
+    expect(scoreEvent("reefSwim", { status: "playing" }, { status: "over", difficulty: "medium", score: 4 }))
+      .toEqual({ game: "reefSwim", variant: "medium", value: 4 });
+    expect(scoreEvent("reefSwim", { status: "over" }, { status: "over", difficulty: "medium", score: 4 })).toBeNull();
+    expect(scoreEvent("tetris", { gameOver: false }, { gameOver: true, score: 42 }))
+      .toEqual({ game: "tetris", variant: "standard", value: 42 });
+    expect(scoreEvent("titanicQuiz", { finished: false }, { finished: true, score: 8 }))
+      .toEqual({ game: "titanicQuiz", variant: "standard", value: 8 });
+  });
+
+  it("records timed jigsaws by actual piece count, but not relaxed puzzles", () => {
+    const won = { phase: "won", mode: "timed", pieces: Array(12).fill({}), elapsed: 85 };
+    expect(scoreEvent("jigsaw", { phase: "playing" }, won))
+      .toEqual({ game: "jigsaw", variant: "12", value: 85 });
+    expect(scoreEvent("jigsaw", { phase: "playing" }, { ...won, mode: "untimed" })).toBeNull();
+  });
+
+  it("records rabbit scores on level completion and at the end", () => {
+    const playing = { isPlaying: true };
+    expect(scoreEvent("whackAMole", playing, { levelComplete: true, score: 66 }))
+      .toEqual({ game: "whackAMole", variant: "standard", value: 66 });
+    expect(scoreEvent("whackAMole", playing, { gameOver: true, score: 600 }).value).toBe(600);
+    expect(scoreEvent("whackAMole", { isPlaying: false }, { levelComplete: true, score: 66 })).toBeNull();
+  });
+
+  it("compares best times in the opposite direction to scores", () => {
+    expect(isBetter("jigsaw", 30, 60)).toBe(true);
+    expect(isBetter("jigsaw", 90, 60)).toBe(false);
+    expect(isBetter("tetris", 90, 60)).toBe(true);
+    expect(isBetter("tetris", 0, undefined)).toBe(true);
+  });
+});

@@ -1,30 +1,31 @@
-import { useEffect, useMemo } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import {
   CORAL_W,
+  DIFFICULTIES,
   FLOOR_Y,
   flap,
-  GAP,
   H,
   jellyY,
   restart,
+  resizeWorld,
   saveBest,
+  selectDifficulty,
   seahorsePhrase,
   selectReefSwim,
   SWIMMER_X,
   tick,
-  W,
 } from "../../features/reefSwim/reefSwimSlice";
 import { playSong, stopSong } from "./seahorseSong";
 import "./ReefSwim.css";
 
 const CORAL_COLOURS = ["#ff6f91", "#ff9671", "#f9c74f", "#c77dff", "#ff5d8f"];
 
-function Coral({ coral }) {
+function Coral({ coral, gap }) {
   const colour = CORAL_COLOURS[coral.id % CORAL_COLOURS.length];
-  const gapTop = coral.gapY - GAP / 2;
-  const gapBottom = coral.gapY + GAP / 2;
+  const gapTop = coral.gapY - gap / 2;
+  const gapBottom = coral.gapY + gap / 2;
   const delay = `${-(coral.id % 5) * 0.7}s`;
   return (
     <g>
@@ -75,9 +76,9 @@ function Jelly({ jelly }) {
 
 const BUBBLE_W = 168;
 
-function SpeechBubble({ horse }) {
+function SpeechBubble({ horse, worldWidth }) {
   // Stay fully on screen even while the seahorse is still sliding in.
-  const left = Math.max(8, Math.min(horse.x - BUBBLE_W - 20, W - BUBBLE_W - 8)) - horse.x;
+  const left = Math.max(8, Math.min(horse.x - BUBBLE_W - 20, worldWidth - BUBBLE_W - 8)) - horse.x;
   const text = seahorsePhrase(horse);
   return (
     <g transform={`translate(${left} -88)`} aria-live="polite">
@@ -91,11 +92,11 @@ function SpeechBubble({ horse }) {
   );
 }
 
-function Seahorse({ horse }) {
+function Seahorse({ horse, worldWidth }) {
   const singing = horse.phase === "singing";
   return (
     <g transform={`translate(${horse.x} 150)`}>
-      <SpeechBubble horse={horse} />
+      <SpeechBubble horse={horse} worldWidth={worldWidth} />
       <g className="rs-horse">
         <path d="M-6 -22 Q-22 -20 -18 -8 L-12 -10 Z" fill="#ffd166" />
         <path d="M-4 -26 Q6 -34 12 -24 Q16 -14 8 -8 Q14 4 6 14 Q-2 26 -10 18 Q-4 14 -2 8 Q-8 -6 -4 -26 Z" fill="#ffb703" />
@@ -197,7 +198,20 @@ function Fish({ x, y, tilt }) {
 
 export default function ReefSwim() {
   const dispatch = useDispatch();
-  const { status, y, vy, corals, jellies, seahorse, score, best } = useSelector(selectReefSwim);
+  const { status, difficulty, y, vy, corals, jellies, seahorse, score, best, worldWidth } = useSelector(selectReefSwim);
+  const stageRef = useRef(null);
+
+  useLayoutEffect(() => {
+    const stage = stageRef.current;
+    const updateSize = () => {
+      const { width, height } = stage.getBoundingClientRect();
+      if (width > 0 && height > 0) dispatch(resizeWorld(Math.max(240, H * width / height)));
+    };
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(stage);
+    updateSize();
+    return () => observer.disconnect();
+  }, [dispatch]);
 
   useEffect(() => {
     if (status !== "playing") return undefined;
@@ -205,7 +219,7 @@ export default function ReefSwim() {
     return () => clearInterval(id);
   }, [status, dispatch]);
 
-  useEffect(() => saveBest(best), [best]);
+  useEffect(() => saveBest(best, difficulty), [best, difficulty]);
 
   const singing = seahorse?.phase === "singing";
   useEffect(() => {
@@ -215,7 +229,7 @@ export default function ReefSwim() {
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === " " || e.key === "ArrowUp") {
+      if ((e.key === " " || e.key === "ArrowUp") && !e.target.closest?.("button, a")) {
         e.preventDefault();
         dispatch(flap());
       }
@@ -226,19 +240,19 @@ export default function ReefSwim() {
 
   const bubbles = useMemo(
     () =>
-      Array.from({ length: 14 }, () => ({
-        x: 10 + Math.random() * (W - 20),
+      Array.from({ length: Math.ceil(14 * worldWidth / 400) }, () => ({
+        x: 10 + Math.random() * (worldWidth - 20),
         r: 2 + Math.random() * 7,
         dur: 5 + Math.random() * 8,
         delay: -Math.random() * 12,
         sway: 6 + Math.random() * 14,
       })),
-    [],
+    [worldWidth],
   );
 
   const scenery = useMemo(
     () => ({
-      kelp: Array.from({ length: 9 }, (_, i) => ({
+      kelp: Array.from({ length: Math.ceil(worldWidth / 44) }, (_, i) => ({
         x: 20 + i * 44 + Math.random() * 20,
         h: 90 + Math.random() * 130,
         delay: -Math.random() * 4,
@@ -252,7 +266,7 @@ export default function ReefSwim() {
         delay: -Math.random() * 30,
       })),
     }),
-    [],
+    [worldWidth],
   );
 
   const tilt = Math.max(-30, Math.min(40, vy * 5));
@@ -262,13 +276,14 @@ export default function ReefSwim() {
       <div className="rs-top">
         <Link to="/">← All games</Link>
         <div>
-          Score <strong>{score}</strong> · Best <strong>{best}</strong>
+          {difficulty[0].toUpperCase() + difficulty.slice(1)} · Score <strong>{score}</strong> · Best <strong>{best}</strong>
         </div>
       </div>
 
-      <div className="rs-stage">
+      <div className="rs-stage" ref={stageRef}>
         <svg
-          viewBox={`0 0 ${W} ${H}`}
+          viewBox={`0 0 ${worldWidth} ${H}`}
+          preserveAspectRatio="none"
           onPointerDown={() => dispatch(flap())}
           role="img"
           aria-label="Reef swimming game. Tap to swim up."
@@ -283,7 +298,7 @@ export default function ReefSwim() {
               <stop offset="1" stopColor="#7df9ff" stopOpacity="0" />
             </radialGradient>
           </defs>
-          <rect width={W} height={H} fill="url(#rs-water)" />
+          <rect width={worldWidth} height={H} fill="url(#rs-water)" />
           {bubbles.map((b, i) => (
             <g key={i} className="rs-bubble" style={{ animationDuration: `${b.dur}s`, animationDelay: `${b.delay}s` }}>
               <circle
@@ -296,7 +311,7 @@ export default function ReefSwim() {
             </g>
           ))}
           {scenery.critters.map((c, i) => (
-            <g key={i} className="rs-critter" style={{ animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s` }}>
+            <g key={i} className="rs-critter" style={{ animationDuration: `${c.dur}s`, animationDelay: `${c.delay}s`, "--rs-width": `${worldWidth + 80}px` }}>
               <g transform={`translate(0 ${c.y}) scale(${c.size})`} opacity=".75">
                 {CRITTER_ART[c.kind]}
               </g>
@@ -306,14 +321,14 @@ export default function ReefSwim() {
             <Kelp key={i} {...k} />
           ))}
           {corals.map((c) => (
-            <Coral key={c.id} coral={c} />
+            <Coral key={c.id} coral={c} gap={DIFFICULTIES[difficulty].gap} />
           ))}
           {jellies.map((j) => (
             <Jelly key={j.id} jelly={j} />
           ))}
-          {seahorse && <Seahorse horse={seahorse} />}
-          <rect y={FLOOR_Y} width={W} height={H - FLOOR_Y} fill="#f2d49b" />
-          <rect y={FLOOR_Y} width={W} height={8} fill="#e0b873" />
+          {seahorse && <Seahorse horse={seahorse} worldWidth={worldWidth} />}
+          <rect y={FLOOR_Y} width={worldWidth} height={H - FLOOR_Y} fill="#f2d49b" />
+          <rect y={FLOOR_Y} width={worldWidth} height={8} fill="#e0b873" />
           <g className="rs-crab" transform={`translate(0 ${FLOOR_Y + 22})`}>
             <g className="rs-crab-body">
               <ellipse rx="14" ry="9" fill="#e63946" />
@@ -328,7 +343,7 @@ export default function ReefSwim() {
             </g>
           </g>
           <path
-            transform={`translate(340 ${FLOOR_Y + 32})`}
+            transform={`translate(${worldWidth - 60} ${FLOOR_Y + 32})`}
             d="M0 -12 L3.5 -4 L12 -4 L5.5 2 L8 11 L0 6 L-8 11 L-5.5 2 L-12 -4 L-3.5 -4 Z"
             fill="#ff9e4a"
           />
@@ -342,6 +357,27 @@ export default function ReefSwim() {
         {status === "ready" && (
           <div className="rs-overlay">
             <h2>Reef Swim</h2>
+            <p>Choose your level:</p>
+            <div className="rs-ready-actions">
+              <div className="rs-difficulties" role="group" aria-label="Choose difficulty">
+                {["easy", "medium", "hard"].map((level) => (
+                  <button
+                    key={level}
+                    type="button"
+                    aria-pressed={difficulty === level}
+                    onClick={() => dispatch(selectDifficulty(level))}
+                  >
+                    {level[0].toUpperCase() + level.slice(1)}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="rs-start" onClick={() => dispatch(flap())}>Start swimming</button>
+            </div>
+            <p className="rs-difficulty-description">
+              {difficulty === "easy" && "Slow and gentle, with wide gaps and no jellyfish."}
+              {difficulty === "medium" && "A little faster, with wider gaps and fewer jellyfish."}
+              {difficulty === "hard" && "The original challenge!"}
+            </p>
             <p>Tap, click or press space to swim up. Squeeze through the coral!</p>
           </div>
         )}

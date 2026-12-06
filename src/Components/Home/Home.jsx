@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { GAMES } from "../../features/home/games";
+import Leaderboard from "./Leaderboard";
 import "./Home.css";
 
 function GameArt({ art }) {
@@ -128,7 +129,7 @@ export default function Home() {
             <span className="home-game-count">{GAMES.length} games to explore</span>
           </div>
           <div className="home-game-list">
-            {GAMES.map((game) => (
+            {[...GAMES].sort((a, b) => a.title.localeCompare(b.title)).map((game) => (
               <Link key={game.path} className="home-game-card" to={game.path}>
                 <div className="home-card-art"><GameArt art={game.art} /></div>
                 <div className="home-card-content">
@@ -140,6 +141,7 @@ export default function Home() {
             ))}
           </div>
         </section>
+        <Leaderboard />
         <footer className="home-footer">Made by Aunty Jane</footer>
       </div>
     </main>

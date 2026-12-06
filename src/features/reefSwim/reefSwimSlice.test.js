@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import reducer, {
   CORAL_W,
+  DIFFICULTIES,
   FLAP,
   FLOOR_Y,
   GAP,
@@ -15,6 +16,9 @@ import reducer, {
   JELLY_R,
   flap,
   restart,
+  resizeWorld,
+  saveBest,
+  selectDifficulty,
   startState,
   SWIMMER_X,
   tick,
@@ -66,6 +70,62 @@ describe("coral", () => {
     expect(high.corals[0].gapY).toBeGreaterThan(low.corals[0].gapY);
   });
 
+  describe("difficulty levels", () => {
+    it("uses progressively wider gaps for both collisions and newly spawned coral", () => {
+      const makeState = (difficulty, y) => playing({
+        difficulty, y, corals: [coral(SWIMMER_X, H / 2)],
+      });
+      expect(reducer(makeState("hard", 190), tick(0.5, 0.99)).status).toBe("over");
+      expect(reducer(makeState("medium", 190), tick(0.5, 0.99)).status).toBe("playing");
+      expect(reducer(makeState("medium", 165), tick(0.5, 0.99)).status).toBe("over");
+      expect(reducer(makeState("easy", 165), tick(0.5, 0.99)).status).toBe("playing");
+
+      for (const difficulty of ["easy", "medium", "hard"]) {
+        const gap = DIFFICULTIES[difficulty].gap;
+        const low = reducer(playing({ difficulty, sinceSpawn: 1000 }), tick(0, 0.99));
+        const high = reducer(playing({ difficulty, sinceSpawn: 1000 }), tick(1, 0.99));
+        expect(low.corals[0].gapY - gap / 2).toBe(50);
+        expect(high.corals[0].gapY + gap / 2).toBe(FLOOR_Y - 50);
+      }
+    });
+
+    it("slows movement and reduces jellyfish on easier levels", () => {
+      const next = (difficulty, jellyRandom) => reducer(
+        playing({ difficulty, nextId: 2, sinceSpawn: 1000, corals: [coral(300)] }),
+        tick(0.5, jellyRandom),
+      );
+      const easy = next("easy", 0);
+      const medium = next("medium", 0.5);
+      const hard = next("hard", 0.5);
+      expect(easy.corals[0].x).toBeGreaterThan(medium.corals[0].x);
+      expect(medium.corals[0].x).toBeGreaterThan(hard.corals[0].x);
+      expect(easy.jellies).toHaveLength(0);
+      expect(medium.jellies).toHaveLength(0);
+      expect(next("medium", 0.2).jellies).toHaveLength(1);
+      expect(hard.jellies).toHaveLength(1);
+    });
+
+    it("keeps best scores separate and retains the original hard score", () => {
+      const values = new Map([["nibling-reef-swim-best", "12"]]);
+      vi.stubGlobal("localStorage", {
+        getItem: (key) => values.get(key) ?? null,
+        setItem: (key, value) => values.set(key, value),
+      });
+      try {
+        saveBest(4, "easy");
+        let state = reducer(startState(4, 800, "easy"), selectDifficulty("hard"));
+        expect(state).toMatchObject({ difficulty: "hard", best: 12, status: "ready" });
+        state = reducer(state, selectDifficulty("easy"));
+        expect(state).toMatchObject({ difficulty: "easy", best: 4 });
+        state = reducer(state, flap());
+        expect(reducer(state, selectDifficulty("hard"))).toEqual(state);
+        expect(reducer(state, restart())).toMatchObject({ difficulty: "easy", best: 4, worldWidth: 800 });
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    });
+  });
+
   it("swimming through the gap scores a point", () => {
     const s = reducer(
       playing({ y: H / 2, vy: 0, corals: [coral(SWIMMER_X - CORAL_W - 20)] }),
@@ -97,6 +157,24 @@ describe("seabed and restart", () => {
   it("touching the seabed ends the game", () => {
     const s = reducer(playing({ y: FLOOR_Y - 5, vy: 5 }), tick(0.5));
     expect(s.status).toBe("over");
+  });
+
+  describe("viewport width", () => {
+    it("spawns obstacles at the resized right edge and keeps the width on restart", () => {
+      let state = reducer(startState(), resizeWorld(800));
+      state = reducer({ ...state, status: "playing", sinceSpawn: 1000 }, tick(0.5, 0.1));
+      expect(state.corals[0].x).toBe(800);
+      state = reducer({ ...state, sinceSpawn: 1000 }, tick(0.5, 0.1));
+      expect(state.jellies[0].x).toBeGreaterThan(800);
+      expect(reducer(state, restart()).worldWidth).toBe(800);
+    });
+
+    it("brings the seahorse in from the resized right edge", () => {
+      const state = reducer(playing({ worldWidth: 800, distance: SONG_EVERY - 1 }), tick(0.5, 0.99));
+      expect(state.seahorse.x).toBeGreaterThan(800);
+      const arriving = reducer({ ...state, seahorse: { x: 721, phase: "arriving", age: 0 } }, tick(0.5, 0.99));
+      expect(arriving.seahorse.phase).toBe("singing");
+    });
   });
 
   it("restart keeps the best score", () => {

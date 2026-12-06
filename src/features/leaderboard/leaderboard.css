@@ -1,0 +1,31 @@
+.leaderboard {
+  margin-top: 2.5rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid #e9e4dc;
+  border-radius: 20px;
+  background: #fff;
+  color: #293044;
+}
+.leaderboard h2 { margin: 0; font-size: 1.8rem; }
+.leaderboard p { color: #55596a; line-height: 1.45; }
+.leaderboard-login, .leaderboard-player { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem; }
+.leaderboard-login p { flex-basis: 100%; margin-bottom: 0; }
+.leaderboard-login label { display: flex; flex-direction: column; gap: .3rem; font-weight: bold; }
+.leaderboard-login input { padding: .65rem; border: 1px solid #aeb1bd; border-radius: 8px; font: inherit; max-width: 100%; }
+.leaderboard button { background: #55549b; }
+.leaderboard-player { align-items: center; }
+.leaderboard-player button[aria-pressed="true"] { background: #305a4e; box-shadow: 0 0 0 3px #8acfb2; }
+.leaderboard-player .leaderboard-signout { background: #727581; margin-left: auto; }
+.leaderboard-table-wrap { overflow-x: auto; }
+.leaderboard table { width: 100%; border-collapse: collapse; text-align: left; }
+.leaderboard th, .leaderboard td { padding: .7rem; border-bottom: 1px solid #e8e6e1; }
+.leaderboard td, .leaderboard thead th:not(:first-child) { text-align: center; }
+.leaderboard-footnote { font-size: .9rem; }
+.leaderboard-notice {
+  position: fixed; z-index: 20; bottom: 1rem; left: 1rem; right: 1rem;
+  max-width: 40rem; margin: auto; padding: .8rem 1rem; border-radius: 12px;
+  background: #fff5d5; color: #453319; box-shadow: 0 3px 14px #0004;
+  display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+  pointer-events: none;
+}
+.leaderboard-notice button { flex-shrink: 0; pointer-events: auto; }
