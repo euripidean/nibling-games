@@ -1,14 +1,33 @@
 import { useEffect, useState } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import { exitForSize, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, move, resetMaze, startMaze, tick } from "../../features/mineMaze/mineMazeSlice";
+import { mazeScore } from "../../features/mineMaze/scoring";
+import { playDoorUnlock, playGem, playWin, playWormCapture, prepareSounds } from "../../utils/sounds";
 import GameControls from "../GameControls/GameControls";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
+import GameResult from "../GameResult/GameResult";
 import "./MineMaze.css";
 
 const KEYS = {
   ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right",
   w: "up", s: "down", a: "left", d: "right",
 };
+
+export function dispatchMazeWithSounds(store, action) {
+  const previous = store.getState().mineMaze;
+  store.dispatch(action);
+  const current = store.getState().mineMaze;
+  if (current.collected > previous.collected) {
+    playGem();
+    if (current.difficulty === "easy" && previous.collected < GEM_COUNT && current.collected === GEM_COUNT) {
+      playDoorUnlock();
+    }
+  }
+  if (previous.status === "playing" && current.status === "lost" && current.lossReason === "worm") {
+    playWormCapture();
+  }
+  if (previous.status === "playing" && current.status === "won") playWin();
+}
 
 function Miner() {
   return (
@@ -58,6 +77,7 @@ function Worm() {
 
 export default function MineMaze() {
   const dispatch = useDispatch();
+  const store = useStore();
   const { cells, gems, position, collected, startedAt, elapsedSeconds, status, exitLocked, difficulty, worms, lossReason } = useSelector((state) => state.mineMaze);
   const [selectedDifficulty, setSelectedDifficulty] = useState("easy");
   const [now, setNow] = useState(() => performance.now());
@@ -68,7 +88,10 @@ export default function MineMaze() {
   const elapsed = status === "won" ? elapsedSeconds : Math.floor(Math.max(0, now - startedAt) / 1000);
   const displayTime = settings.seconds === null ? elapsed
     : status === "lost" && lossReason === "time" ? 0 : Math.max(0, settings.seconds - elapsed);
-  const start = () => dispatch(startMaze(undefined, activeDifficulty));
+  const start = () => {
+    prepareSounds();
+    dispatch(startMaze(undefined, activeDifficulty));
+  };
 
   useEffect(() => {
     if (status !== "playing") return undefined;
@@ -76,10 +99,10 @@ export default function MineMaze() {
     const timer = setInterval(() => {
       const time = performance.now();
       setNow(time);
-      if (difficulty !== "easy") dispatch(tick(time));
+      if (difficulty !== "easy") dispatchMazeWithSounds(store, tick(time));
     }, 250);
     return () => clearInterval(timer);
-  }, [dispatch, difficulty, startedAt, status]);
+  }, [store, difficulty, startedAt, status]);
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -88,22 +111,22 @@ export default function MineMaze() {
       const direction = KEYS[event.key] || KEYS[event.key.toLowerCase()];
       if (direction && status === "playing") {
         event.preventDefault();
-        dispatch(move(direction));
+        dispatchMazeWithSounds(store, move(direction));
       }
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [dispatch, status]);
+  }, [store, status]);
 
   return (
     <main className={`mine${status === "ready" ? " mine-ready" : ""}`}>
+      <header className="mine-top">
+        <AllGamesLink />
+        <button type="button" className="mine-new" onClick={start}>
+          {status === "ready" ? "Start adventure" : "New maze"}
+        </button>
+      </header>
       <div className="mine-wrap">
-        <header className="mine-top">
-          <Link to="/">← All games</Link>
-          <button type="button" className="mine-new" onClick={start}>
-            {status === "ready" ? "Start adventure" : "New maze"}
-          </button>
-        </header>
         <div className="mine-heading">
           <h1>Gem Mine Maze</h1>
           <p>{activeDifficulty === "easy" ? `Collect all ${GEM_COUNT} gems, then find the glowing exit!` : "Collect gems and escape before time runs out!"}</p>
@@ -150,24 +173,29 @@ export default function MineMaze() {
                 );
               }))}
             </div>
-            <div className="mine-message" aria-live="polite">
-              {status === "won" ? (difficulty === "easy" ? `Amazing! You found the exit in ${formatMazeTime(elapsedSeconds)}!` : `You escaped with ${collected} point${collected === 1 ? "" : "s"}!`) :
-                status === "lost" ? (lossReason === "worm" ? "A worm caught you! No points this time." : "The mine closed! No points this time.") :
-                exitLocked ? "The exit is locked. Find all three gems first!" :
+            {status === "playing" && <div className="mine-message" aria-live="polite">
+              {exitLocked ? "The exit is locked. Find all three gems first!" :
                   difficulty !== "easy" ? (difficulty === "hard" ? "Gems disappear. Watch out for worms!" : "Collect gems, then escape!") :
                     collected === GEM_COUNT ? "All gems found! Head for the glowing exit." : "Explore the tunnels and find the gems."}
-            </div>
+            </div>}
             {status === "won" || status === "lost" ? (
-              <div className="mine-finish">
-                <button type="button" onClick={start}>Play a new maze</button>
-                <button type="button" onClick={() => dispatch(resetMaze())}>Choose difficulty</button>
-              </div>
+              <GameResult label={status === "won" ? "Maze escaped" : "Maze ended"}>
+                <div className="mine-result">
+                  <h2>{status === "won" ? "You escaped!" : "Adventure over"}</h2>
+                  <p>{status === "won" ? `You escaped in ${formatMazeTime(elapsedSeconds)}! ${mazeScore(difficulty, collected, elapsedSeconds)} points!` :
+                    lossReason === "worm" ? "A worm caught you! No points this time." : "The mine closed! No points this time."}</p>
+                  <div className="mine-finish">
+                    <button type="button" onClick={start}>Play a new maze</button>
+                    <button type="button" onClick={() => dispatch(resetMaze())}>Choose difficulty</button>
+                  </div>
+                </div>
+              </GameResult>
             ) : (
               <div className="mine-controls" aria-label="Move your miner">
-                <button type="button" className="mine-up" aria-label="Move up" onClick={() => dispatch(move("up"))}>▲</button>
-                <button type="button" className="mine-left" aria-label="Move left" onClick={() => dispatch(move("left"))}>◀</button>
-                <button type="button" className="mine-down" aria-label="Move down" onClick={() => dispatch(move("down"))}>▼</button>
-                <button type="button" className="mine-right" aria-label="Move right" onClick={() => dispatch(move("right"))}>▶</button>
+                <button type="button" className="mine-up" aria-label="Move up" onClick={() => dispatchMazeWithSounds(store, move("up"))}>▲</button>
+                <button type="button" className="mine-left" aria-label="Move left" onClick={() => dispatchMazeWithSounds(store, move("left"))}>◀</button>
+                <button type="button" className="mine-down" aria-label="Move down" onClick={() => dispatchMazeWithSounds(store, move("down"))}>▼</button>
+                <button type="button" className="mine-right" aria-label="Move right" onClick={() => dispatchMazeWithSounds(store, move("right"))}>▶</button>
               </div>
             )}
           </>

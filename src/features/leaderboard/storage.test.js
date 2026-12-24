@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadRecords, saveRecord, STORAGE_KEY } from "./storage";
 import { bestReefScore, reefScore } from "../reefSwim/scoring";
+import { scoreEvent } from "./results";
 
 describe("local leaderboard", () => {
   let data;
@@ -64,6 +65,35 @@ describe("local leaderboard", () => {
     saveRecord({ ...record, variant: "hard", value: 3 });
     saveRecord({ ...record, variant: "time", value: 50 });
     expect(loadRecords()).toEqual([{ ...record, value: 6 }, { ...record, variant: "hard", value: 3 }, { ...record, variant: "time", value: 50 }]);
+  });
+
+  it("keeps the best combined maze score across difficulties without changing earlier records", () => {
+    const earlier = [
+      { player: "Dylan", game: "mineMaze", variant: "standard", value: 40 },
+      { player: "Dylan", game: "mineMaze", variant: "time", value: 42 },
+      { player: "Dylan", game: "mineMaze", variant: "medium", value: 6 },
+      { player: "Dylan", game: "mineMaze", variant: "hard", value: 5 },
+    ];
+    earlier.forEach(saveRecord);
+    const saveWin = (difficulty, collected, elapsedSeconds) => saveRecord({
+      player: "Dylan",
+      ...scoreEvent("mineMaze", { status: "playing" }, { status: "won", difficulty, collected, elapsedSeconds }),
+    });
+    saveWin("hard", 5, 20);
+    saveWin("medium", 6, 15);
+    saveWin("easy", 3, 42);
+    expect(loadRecords()).toEqual([...earlier, { player: "Dylan", game: "mineMaze", variant: "points", value: 1620 }]);
+    saveWin("medium", 9, 20);
+    expect(loadRecords()).toEqual([...earlier, { player: "Dylan", game: "mineMaze", variant: "points", value: 1880 }]);
+  });
+
+  it("keeps carrot-game records separate from earlier Peter Rabbit scores", () => {
+    const old = { player: "Dylan", game: "whackAMole", variant: "easy", value: 100 };
+    const carrots = { ...old, variant: "carrots-easy", value: 30 };
+    saveRecord(old);
+    saveRecord(carrots);
+    saveRecord({ ...carrots, value: 40 });
+    expect(loadRecords()).toEqual([old, { ...carrots, value: 40 }]);
   });
 
   it("does not overwrite unreadable data and surfaces storage failures", () => {

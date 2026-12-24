@@ -27,8 +27,8 @@ export const GAMES = [
   {
     path: "/whack-a-mole",
     art: "garden",
-    title: "Whack Peter Rabbit",
-    blurb: "Catch Peter in the garden, but leave the carrots!",
+    title: "Peter Rabbit's Garden",
+    blurb: "Collect vegetables and leave the friends to play!",
   },
   {
     path: "/mine-maze",

@@ -1,22 +1,45 @@
-import { useState, useEffect, useRef } from "react";
-import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { useState, useEffect } from "react";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import {
   startGame,
-  hitMole,
+  tickGarden,
+  tapTarget,
+  clearTargets,
   nextLevel,
   resetGame,
-  HITS_PER_LEVEL,
+  VEGETABLES_PER_LEVEL,
   PETER_DIFFICULTIES,
-  visibilityForLevel,
 } from "../../features/whackAMole/whackAMoleSlice";
 import { PeterRabbit } from "./PeterRabbit";
+import Squirrel from "../Squirrel/Squirrel";
+import { playCorrect, playGem, playWin, playWrong } from "../../utils/sounds";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
 import GameControls from "../GameControls/GameControls";
+import GameResult from "../GameResult/GameResult";
 import "./WhackAMole.css";
 
 const GRID_SIZE = 9;
-const FIRST_APPEARANCE_DELAY = 500;
-const BETWEEN_APPEARANCES = 600;
+const TARGET_LABELS = {
+  carrot: "Collect carrot",
+  broccoli: "Collect broccoli",
+  corn: "Collect golden corn",
+  peter: "Peter Rabbit",
+  squirrel: "Squirrel",
+  hedgehog: "Hedgehog",
+};
+const FRIEND_NAMES = { peter: "Peter", squirrel: "the squirrel", hedgehog: "the hedgehog" };
+
+export function tapGardenWithSounds(store, id, now = performance.now()) {
+  const previous = store.getState().whackAMole;
+  const target = previous.targets.find((item) => item.id === id);
+  store.dispatch(tapTarget(id, now));
+  if (!previous.isPlaying || !target || now >= target.expiresAt) return;
+  const current = store.getState().whackAMole;
+  if (current.levelComplete || current.gameOver) playWin();
+  else if (target.kind in FRIEND_NAMES) playWrong();
+  else if (target.kind === "carrot") playCorrect();
+  else playGem();
+}
 
 function Garden() {
   return (
@@ -87,8 +110,44 @@ function Carrot() {
   );
 }
 
+function Broccoli() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M25 35 L22 57 Q32 62 42 57 L39 35Z" fill="#8bc56b" stroke="#46894a" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M12 38 Q4 32 10 24 Q9 15 19 14 Q24 4 33 10 Q44 4 48 15 Q58 15 56 25 Q62 34 52 39Z" fill="#47a64d" stroke="#2d773d" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M17 25 Q20 19 26 21 M34 17 Q40 15 44 21 M39 30 Q44 26 49 29" fill="none" stroke="#86d277" strokeWidth="3" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function GoldenCorn() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M32 6 C17 6 19 30 23 43 Q32 52 41 43 C45 30 47 6 32 6Z" fill="#ffd655" stroke="#d99720" strokeWidth="2.5" />
+      <path d="M23 18 H41 M21 26 H43 M22 34 H42 M28 10 L27 43 M36 10 L37 43" fill="none" stroke="#e9a629" strokeWidth="2" />
+      <path d="M31 55 Q12 55 14 29 Q20 34 31 48 Q43 34 50 29 Q52 55 33 55Z" fill="#76b855" stroke="#418341" strokeWidth="2.5" strokeLinejoin="round" />
+      <path d="M8 9 v8 M4 13 h8 M55 4 v8 M51 8 h8" stroke="#fff4af" strokeWidth="2.5" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+function Hedgehog() {
+  return (
+    <svg viewBox="0 0 64 64" aria-hidden="true">
+      <path d="M8 43 L5 34 L12 33 L8 25 L17 27 L16 18 L24 22 L27 12 L33 20 L39 14 L42 23 L50 20 L49 30 L56 35 L52 48Z" fill="#805740" stroke="#5d3d30" strokeWidth="2.5" strokeLinejoin="round" />
+      <ellipse cx="32" cy="43" rx="21" ry="14" fill="#c99d78" />
+      <ellipse cx="34" cy="39" rx="13" ry="11" fill="#e1bd95" />
+      <circle cx="29" cy="38" r="2" fill="#49352c" /><circle cx="39" cy="38" r="2" fill="#49352c" />
+      <ellipse cx="34" cy="44" rx="3" ry="2" fill="#674238" />
+    </svg>
+  );
+}
+
+const TARGET_ART = { carrot: Carrot, broccoli: Broccoli, corn: GoldenCorn, peter: PeterRabbit, squirrel: Squirrel, hedgehog: Hedgehog };
+
 export default function WhackAMole() {
   const dispatch = useDispatch();
+  const store = useStore();
   const {
     currentLevel,
     score,
@@ -97,61 +156,27 @@ export default function WhackAMole() {
     gameOver,
     levelComplete,
     difficulty,
+    targets,
+    reminderUntil,
+    reminderPenalty,
+    reminderFriend,
   } = useSelector((state) => state.whackAMole);
 
   const [selectedDifficulty, setSelectedDifficulty] = useState(difficulty);
-  const [target, setTarget] = useState(null);
-  const [carrotReminder, setCarrotReminder] = useState(false);
-  const scheduleNextMole = useRef(null);
 
   useEffect(() => {
-    if (!carrotReminder) return;
-    const timeout = setTimeout(() => setCarrotReminder(false), 2500);
-    return () => clearTimeout(timeout);
-  }, [carrotReminder]);
-
-  useEffect(() => {
-    if (!isPlaying) return;
-
-    let timeout;
-    const scheduleNext = () => {
-      clearTimeout(timeout);
-      timeout = setTimeout(spawnMole, BETWEEN_APPEARANCES);
-    };
-    const spawnMole = () => {
-      setTarget({
-        position: Math.floor(Math.random() * GRID_SIZE),
-        kind: Math.random() < PETER_DIFFICULTIES[difficulty].carrotChance ? "carrot" : "rabbit",
-      });
-      timeout = setTimeout(() => {
-        setTarget(null);
-        scheduleNext();
-      }, visibilityForLevel(difficulty, currentLevel));
-    };
-    scheduleNextMole.current = scheduleNext;
-    timeout = setTimeout(spawnMole, FIRST_APPEARANCE_DELAY);
+    if (!isPlaying) return undefined;
+    dispatch(tickGarden());
+    const timer = setInterval(() => dispatch(tickGarden()), 50);
     return () => {
-      clearTimeout(timeout);
-      scheduleNextMole.current = null;
-      setTarget(null);
+      clearInterval(timer);
+      dispatch(clearTargets());
     };
-  }, [isPlaying, currentLevel, difficulty]);
+  }, [dispatch, isPlaying, currentLevel, difficulty]);
 
   const handleGameStart = () => {
-    setCarrotReminder(false);
     dispatch(resetGame());
     dispatch(startGame(selectedDifficulty));
-  };
-
-  const handleTargetHit = () => {
-    setTarget(null);
-    if (target.kind === "rabbit") {
-      setCarrotReminder(false);
-      dispatch(hitMole());
-    } else {
-      setCarrotReminder(true);
-    }
-    scheduleNextMole.current?.();
   };
 
   const handleNextLevel = () => {
@@ -159,53 +184,18 @@ export default function WhackAMole() {
   };
 
   const handlePlayAgain = () => {
-    setCarrotReminder(false);
     dispatch(resetGame());
     dispatch(startGame(difficulty));
   };
 
-  if (gameOver) {
-    return (
-      <div className="whack-game">
-        <Garden />
-        <div className="game-over-screen">
-          <h2>Game Complete!</h2>
-          <p className="final-score">Final Score: {score}</p>
-          <p className="level-reached">You reached Level {currentLevel}!</p>
-          <button className="btn btn-primary" onClick={handlePlayAgain}>
-            Play Again
-          </button>
-          <button className="btn btn-primary" onClick={() => dispatch(resetGame())}>
-            Choose difficulty
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (levelComplete) {
-    return (
-      <div className="whack-game">
-        <Garden />
-        <div className="level-complete-screen">
-          <h2>Level {currentLevel - 1} Complete!</h2>
-          <p>Score: {score}</p>
-          <p>Ready for Level {currentLevel}? Peter's getting faster!</p>
-          <button className="btn btn-primary" onClick={handleNextLevel}>
-            Next Level
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  if (!isPlaying && currentLevel === 1) {
+  if (!isPlaying && !gameOver && !levelComplete && currentLevel === 1) {
     return (
       <div className="whack-game whack-ready">
         <Garden />
+        <AllGamesLink />
         <div className="start-screen">
-          <h1>Catch Peter in the Garden!</h1>
-          <p className="subtitle">Peter Rabbit is hiding in Mr. McGregor's garden!</p>
+          <h1>Peter Rabbit's Garden</h1>
+          <p className="subtitle">Collect vegetables in Mr. McGregor's garden!</p>
           <div className="whack-difficulties" role="group" aria-label="Choose difficulty">
             {Object.keys(PETER_DIFFICULTIES).map((level) => (
               <button key={level} type="button" className="btn" aria-pressed={selectedDifficulty === level} onClick={() => setSelectedDifficulty(level)}>
@@ -217,7 +207,14 @@ export default function WhackAMole() {
             Start Game
           </button>
         </div>
-        <GameControls><p>Tap Peter, not the carrots!</p></GameControls>
+        <GameControls>
+          <p>Collect vegetables, leave the friends!</p>
+          <ul className="garden-legend" aria-label="Vegetable points">
+            <li><Carrot /><span>Carrot<br /><strong>3–10 points</strong></span></li>
+            <li><Broccoli /><span>Broccoli<br /><strong>15 points</strong></span></li>
+            <li className="golden-corn"><GoldenCorn /><span>Golden corn<br /><strong>30 points</strong></span></li>
+          </ul>
+        </GameControls>
       </div>
     );
   }
@@ -225,7 +222,7 @@ export default function WhackAMole() {
   return (
     <div className="whack-game">
       <Garden />
-      <Link className="whack-home" to="/">← All games</Link>
+      <AllGamesLink />
       <div className="game-header">
         <div className="level-info">
           <h2>Level {currentLevel}</h2>
@@ -233,30 +230,57 @@ export default function WhackAMole() {
         </div>
         <div className="score-info">
           <p className="score">Score: {score}</p>
-          <p>Catches: {hitsThisLevel}/{HITS_PER_LEVEL}</p>
+          <p>Vegetables: {hitsThisLevel}/{VEGETABLES_PER_LEVEL}</p>
         </div>
       </div>
 
       <div className="game-grid">
-        {Array.from({ length: GRID_SIZE }).map((_, index) => (
-          <div key={index} className="grid-hole">
-            <DirtPatch />
-            {target?.position === index && (
+        {Array.from({ length: GRID_SIZE }).map((_, index) => {
+          const target = targets.find((item) => item.position === index);
+          const TargetArt = target && TARGET_ART[target.kind];
+          return (
+            <div key={index} className="grid-hole">
+              <DirtPatch />
+              {target && (
                 <button
-                  className="mole"
-                  aria-label={target.kind === "rabbit" ? "Catch Peter" : "Carrot"}
-                  onClick={handleTargetHit}
+                  key={target.id}
+                  className={`garden-target${target.kind === "corn" ? " golden-corn" : ""}`}
+                  aria-label={TARGET_LABELS[target.kind]}
+                  onClick={() => tapGardenWithSounds(store, target.id)}
                 >
-                  {target.kind === "rabbit" ? <PeterRabbit /> : <Carrot />}
+                  <TargetArt />
                 </button>
               )}
-          </div>
-        ))}
+            </div>
+          );
+        })}
       </div>
 
       <div className="game-info" role="status">
-        <p>{carrotReminder ? "Oops! Leave the carrots for Peter." : "Catch Peter, but leave the carrots!"}</p>
+        <p>{reminderUntil !== null
+          ? `Oops! Leave ${FRIEND_NAMES[reminderFriend]} to play.${reminderPenalty ? ` -${reminderPenalty} points` : ""}`
+          : "Collect vegetables, leave the friends!"}</p>
       </div>
+      {(gameOver || levelComplete) && (
+        <GameResult label={gameOver ? "Game complete" : "Level complete"}>
+          {gameOver ? (
+            <div className="game-over-screen">
+              <h2>Game Complete!</h2>
+              <p className="final-score">Final Score: {score}</p>
+              <p className="level-reached">You reached Level {currentLevel}!</p>
+              <button className="btn btn-primary" onClick={handlePlayAgain}>Play Again</button>
+              <button className="btn btn-primary" onClick={() => dispatch(resetGame())}>Choose difficulty</button>
+            </div>
+          ) : (
+            <div className="level-complete-screen">
+              <h2>Level {currentLevel - 1} Complete!</h2>
+              <p>Score: {score}</p>
+              <p>Ready for Level {currentLevel}? The garden's getting busier!</p>
+              <button className="btn btn-primary" onClick={handleNextLevel}>Next Level</button>
+            </div>
+          )}
+        </GameResult>
+      )}
     </div>
   );
 }

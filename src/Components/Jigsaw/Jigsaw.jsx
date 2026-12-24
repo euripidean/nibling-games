@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
+import GameResult from "../GameResult/GameResult";
 import { loadImage } from "../../features/jigsaw/loadImage";
 import {
   backToSetup,
@@ -14,7 +15,7 @@ import {
   sidesOf,
   snapsHome,
 } from "../../features/jigsaw/jigsawUtils";
-import { playCorrect, playWin, playWrong } from "./sounds";
+import { playCorrect, playWin, playWrong } from "../../utils/sounds";
 import "./Jigsaw.css";
 
 const BASE = import.meta.env.BASE_URL;
@@ -30,14 +31,36 @@ function Setup() {
   const [image, setImage] = useState(null); // { src, width, height, name }
   const [error, setError] = useState("");
   const [target, setTarget] = useState(lastTarget);
+  const [loading, setLoading] = useState(false);
+  const dialogRef = useRef(null);
+  const selectedRef = useRef(null);
+  const pictureRef = useRef(null);
 
-  const choose = async (source, name) => {
+  const choose = async (source, name, trigger) => {
+    pictureRef.current = trigger;
     setError("");
+    setLoading(true);
     try {
       setImage({ ...(await loadImage(source)), name });
     } catch (e) {
       setError(e.message);
+    } finally {
+      setLoading(false);
     }
+  };
+
+  useLayoutEffect(() => {
+    if (!image) return undefined;
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    selectedRef.current?.focus();
+    return () => dialog.close();
+  }, [image]);
+
+  const closeDialog = () => {
+    dialogRef.current.close();
+    setImage(null);
+    pictureRef.current?.focus({ preventScroll: true });
   };
 
   useEffect(() => {
@@ -58,7 +81,6 @@ function Setup() {
 
   return (
     <div className="jg-setup">
-      <h2>1. Pick a picture</h2>
       {PICTURE_GROUPS.map((group) => {
         const pictures = samples.filter((picture) => (picture.group ?? "created") === group.id);
         if (!pictures.length) return null;
@@ -69,7 +91,8 @@ function Setup() {
                 <button
                   key={s.file}
                   className="jg-sample"
-                  onClick={() => choose(`${BASE}puzzles/${s.file}`, s.name)}
+                  disabled={loading}
+                  onClick={(event) => choose(`${BASE}puzzles/${s.file}`, s.name, event.currentTarget)}
                 >
                   <img src={`${BASE}puzzles/${s.file}`} alt="" />
                   <span>{s.name}</span>
@@ -85,35 +108,64 @@ function Setup() {
           <input
             type="file"
             accept="image/*"
-            hidden
-            onChange={(e) => e.target.files[0] && choose(e.target.files[0], "Your picture")}
+            className="jg-upload-input"
+            disabled={loading}
+            onChange={(e) => {
+              const file = e.target.files[0];
+              e.target.value = "";
+              if (file) choose(file, "Your picture", e.currentTarget);
+            }}
           />
         </label>
       </div>
-      {error && <p className="jg-error">{error}</p>}
+      {loading && <p role="status">Opening picture...</p>}
+      {error && <p className="jg-error" role="alert">{error}</p>}
       {image && (
-        <p className="jg-chosen">
-          Selected: <strong>{image.name}</strong>
-          <img src={image.src} alt="Chosen picture preview" />
-        </p>
+        <dialog
+          ref={dialogRef}
+          className="jg-dialog"
+          aria-labelledby="jg-dialog-title"
+          aria-modal="true"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") {
+              event.preventDefault();
+              closeDialog();
+            }
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            closeDialog();
+          }}
+        >
+          <h2 id="jg-dialog-title">How many pieces?</h2>
+          <p className="jg-chosen">
+            <strong>{image.name}</strong>
+            <img src={image.src} alt="" />
+          </p>
+          <div className="jg-choices" role="group" aria-label="Number of pieces">
+            {PIECE_OPTIONS.map((n) => (
+              <button
+                key={n}
+                type="button"
+                className={n === target ? "active" : ""}
+                aria-pressed={n === target}
+                ref={n === target ? selectedRef : null}
+                onClick={() => setTarget(n)}
+              >
+                {n}
+              </button>
+            ))}
+          </div>
+          <div className="jg-dialog-actions">
+            <button type="button" className="jg-go" onClick={() => dispatch(start({ image, target }))}>
+              Start puzzle!
+            </button>
+            <button type="button" className="secondary" onClick={closeDialog}>
+              Choose another picture
+            </button>
+          </div>
+        </dialog>
       )}
-
-      <h2>2. How many pieces?</h2>
-      <div className="jg-choices">
-        {PIECE_OPTIONS.map((n) => (
-          <button key={n} className={n === target ? "active" : ""} onClick={() => setTarget(n)}>
-            {n}
-          </button>
-        ))}
-      </div>
-
-      <button
-        className="jg-go"
-        disabled={!image}
-        onClick={() => dispatch(start({ image, target }))}
-      >
-        Start puzzle!
-      </button>
     </div>
   );
 }
@@ -242,17 +294,19 @@ function Play() {
       <p className="jg-note">{rows} × {cols} pieces.</p>
 
       {phase === "won" && (
-        <div className="jg-win">
-          <h2>Puzzle complete!</h2>
-          <div className="jg-choices">
-            <button onClick={() => dispatch(start({ image, target: game.target }))}>
-              Same picture again
-            </button>
-            <button className="secondary" onClick={() => dispatch(backToSetup())}>
-              New puzzle
-            </button>
+        <GameResult label="Puzzle complete">
+          <div className="jg-win">
+            <h2>Puzzle complete!</h2>
+            <div className="jg-choices">
+              <button onClick={() => dispatch(start({ image, target: game.target }))}>
+                Same picture again
+              </button>
+              <button className="secondary" onClick={() => dispatch(backToSetup())}>
+                New puzzle
+              </button>
+            </div>
           </div>
-        </div>
+        </GameResult>
       )}
     </div>
   );
@@ -262,9 +316,9 @@ export default function Jigsaw() {
   const { phase } = useSelector(selectJigsaw);
 
   return (
-    <div className="jg">
+    <div className={`jg${phase === "won" ? " jg-won" : ""}`}>
       <div className="jg-top">
-        <Link to="/">← All games</Link>
+        <AllGamesLink />
         <h1>Jigsaw</h1>
       </div>
       {phase === "setup" ? <Setup /> : <Play />}

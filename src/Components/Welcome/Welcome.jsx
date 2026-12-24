@@ -1,3 +1,6 @@
+import { useState } from "react";
+import Squirrel from "../Squirrel/Squirrel";
+import { playSquirrel } from "../../utils/sounds";
 import "./Welcome.css";
 
 const SNOWFLAKES = [
@@ -8,8 +11,25 @@ const SNOWFLAKES = [
 ];
 
 function ChristmasScene() {
+  const [surprise, setSurprise] = useState(null);
+  const [trails, setTrails] = useState({ left: false, right: false });
+  const openPresent = (side) => {
+    playSquirrel();
+    setSurprise((previous) => ({ side, id: (previous?.id ?? 0) + 1 }));
+    setTrails((previous) => ({ ...previous, [side]: true }));
+  };
+  const handlePresentKey = (event, side) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      openPresent(side);
+    }
+  };
+  const handlePresentClick = (event, side) => {
+    if (event.detail > 0) event.currentTarget.blur();
+    openPresent(side);
+  };
   return (
-    <svg className="welcome-scene" viewBox="0 0 360 310" aria-hidden="true" focusable="false">
+    <svg className="welcome-scene" viewBox="0 0 360 310">
       <ellipse cx="180" cy="275" rx="150" ry="19" fill="#e9f4f4" />
       <circle cx="180" cy="140" r="118" fill="#6475a1" opacity=".34" />
       <g className="welcome-sparkle" fill="#ffe5a0">
@@ -27,13 +47,36 @@ function ChristmasScene() {
         <circle cx="196" cy="105" r="6" /><circle cx="156" cy="160" r="6" /><circle cx="211" cy="208" r="6" />
       </g>
       <g fill="#b9e9e3"><circle cx="181" cy="136" r="5" /><circle cx="180" cy="191" r="5" /></g>
-      <g className="welcome-gift">
+      {["left", "right"].map((side) => trails[side] && (
+        <g key={side} className={`welcome-trail welcome-trail-${side}`} aria-hidden="true" pointerEvents="none">
+          {Array.from({ length: 7 }, (_, index) => (
+            <g key={index} transform={`translate(${side === "left" ? 64 - index * 30 : 286 + index * 30} ${index % 2 ? 286 : 276}) rotate(${index % 2 ? -15 : 15})`}>
+              <g className="welcome-footprint" style={{ "--footprint-delay": `${0.98 + index * 0.28}s` }} fill="#f3fbff" stroke="#b8dce6" strokeWidth=".7">
+                <ellipse cy="1" rx="4" ry="3" />
+                <circle cx="-3" cy="-3.5" r="1.25" /><circle cy="-4.5" r="1.25" /><circle cx="3" cy="-3.5" r="1.25" />
+              </g>
+            </g>
+          ))}
+        </g>
+      ))}
+      {surprise && (
+        <g key={surprise.id} transform={`translate(${surprise.side === "left" ? 50 : 238} 216)`} pointerEvents="none">
+          <g className={`welcome-squirrel welcome-squirrel-${surprise.side}`} onAnimationEnd={(event) => {
+            if (event.target === event.currentTarget) setSurprise(null);
+          }}>
+            <Squirrel festive width="64" height="76" />
+          </g>
+        </g>
+      )}
+      <g className="welcome-gift" role="button" tabIndex="0" aria-label="Open left present"
+        onClick={(event) => handlePresentClick(event, "left")} onKeyDown={(event) => handlePresentKey(event, "left")}>
         <rect x="48" y="226" width="70" height="51" rx="5" fill="#ef8e88" />
         <rect x="45" y="220" width="76" height="13" rx="4" fill="#f5aaa0" />
         <path d="M78 220v57" stroke="#ffe2a0" strokeWidth="9" />
         <path d="M82 220c-25-3-24-20-13-19 8 1 11 10 13 19zm0 0c25-3 24-20 13-19-8 1-11 10-13 19z" fill="none" stroke="#ffe2a0" strokeWidth="5" strokeLinejoin="round" />
       </g>
-      <g className="welcome-gift welcome-gift-right">
+      <g className="welcome-gift welcome-gift-right" role="button" tabIndex="0" aria-label="Open right present"
+        onClick={(event) => handlePresentClick(event, "right")} onKeyDown={(event) => handlePresentKey(event, "right")}>
         <rect x="239" y="235" width="63" height="42" rx="5" fill="#78b8b2" />
         <rect x="236" y="229" width="69" height="12" rx="4" fill="#a2d7cf" />
         <path d="M270 229v48" stroke="#fff1d2" strokeWidth="8" />

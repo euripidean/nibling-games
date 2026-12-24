@@ -10,7 +10,7 @@
 @media (max-width: 480px) { .tt { --tt-tile: 18px; } }
 
 .tt-titanic > :not(.tscene) { position: relative; z-index: 1; }
-.tt-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .5rem; }
+.tt-topbar { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: .5rem; }
 .tt-topbar a { color: var(--tt-text); font-weight: bold; }
 .tt-themes { display: flex; gap: .5rem; }
 .tt-themes button { background: #fff; color: #222; border: 3px solid transparent; }
@@ -52,6 +52,12 @@
   background: rgba(255, 255, 255, .55);
 }
 .tt-message h2 { margin: 0; font-size: 2rem; text-transform: uppercase; color: #111; text-shadow: 2px 2px 4px #fff; }
+.tt-titanic > .game-result { position: fixed; z-index: 20; }
+.tt-result { padding: 1.5rem; border: 3px solid var(--tt-button); border-radius: 12px; background: #fff; color: #111; }
+.tt-result h2 { margin: 0; text-transform: uppercase; }
+.tt-result p { font-size: 1.25rem; font-weight: bold; }
+.tt-result button { background: var(--tt-button); color: #111; }
+.tt-titanic .tt-result { background: #050d22; color: #f2d98c; border-color: #c9a24b; }
 
 .tt-round { width: 4.5em; height: 4.5em; margin: .4rem 0; border-radius: 50%; font-size: 1.4rem; padding: 0; background: var(--tt-button); color: #111; }
 .tt-icon { width: 1.5em; height: 1.5em; display: block; margin: auto; }

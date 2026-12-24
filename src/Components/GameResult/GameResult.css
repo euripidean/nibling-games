@@ -1,0 +1,24 @@
+.game-result {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 4.5rem 1rem 1rem;
+  background: rgba(8, 20, 32, .75);
+  text-align: center;
+  outline: none;
+}
+.game-result > .all-games-link {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  color: #fff;
+}
+.game-result-content { width: min(100%, 520px); margin: auto; }
+@media (max-height: 450px) {
+  .game-result { padding: 3.75rem .5rem .5rem; }
+  .game-result > .all-games-link { top: .5rem; left: .5rem; }
+}

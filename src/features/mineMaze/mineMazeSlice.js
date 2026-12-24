@@ -13,6 +13,7 @@ export const MAZE_DIFFICULTIES = {
 };
 
 const WORM_STEP_MS = 1400;
+const HARD_ESCAPE_ROUTES = 6;
 const FIRST_FADE_MS = 20000;
 const GEM_FADE_MS = 10000;
 const DIRECTIONS = [[0, -1], [0, 1], [-1, 0], [1, 0]];
@@ -21,8 +22,9 @@ export function formatMazeTime(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-export function createMaze(random = Math.random, gemCount = GEM_COUNT, { bypassExit = false, size = MAZE_SIZE, branching = false } = {}) {
+export function createMaze(random = Math.random, gemCount = GEM_COUNT, { bypassExit = false, size = MAZE_SIZE, branching = false, escapeRoutes = 0 } = {}) {
   if (!Number.isInteger(size) || size < 5 || size % 2 === 0) throw new Error("Invalid maze size");
+  if (!Number.isInteger(escapeRoutes) || escapeRoutes < 0) throw new Error("Invalid escape route count");
   const exit = exitForSize(size);
   // Reserve a gem-free dead end so there is always a wrong turn.
   const wrongTurn = branching ? { x: 1, y: size - 2 } : null;
@@ -60,6 +62,38 @@ export function createMaze(random = Math.random, gemCount = GEM_COUNT, { bypassE
     const neighbor = options[Math.floor(random() * options.length)];
     cells[wrongTurn.y][wrongTurn.x] = 1;
     cells[(wrongTurn.y + neighbor.y) / 2][(wrongTurn.x + neighbor.x) / 2] = 1;
+  }
+
+  if (escapeRoutes) {
+    const candidates = [];
+    for (let y = 1; y < size - 1; y += 1) {
+      for (let x = 1; x < size - 1; x += 1) {
+        if (cells[y][x] || (x + y) % 2 === 0 ||
+          (wrongTurn && Math.abs(x - wrongTurn.x) + Math.abs(y - wrongTurn.y) === 1)) continue;
+        if ((cells[y][x - 1] && cells[y][x + 1]) || (cells[y - 1][x] && cells[y + 1][x])) {
+          candidates.push({ x, y });
+        }
+      }
+    }
+    if (candidates.length < escapeRoutes) throw new Error("Not enough walls for escape routes");
+    const remaining = shuffle(candidates, random);
+    const opened = [];
+    while (opened.length < escapeRoutes) {
+      let best = 0;
+      let bestDistance = -1;
+      for (let i = 0; i < remaining.length; i += 1) {
+        const distance = opened.length
+          ? Math.min(...opened.map((cell) => Math.abs(cell.x - remaining[i].x) + Math.abs(cell.y - remaining[i].y)))
+          : 0;
+        if (distance > bestDistance) {
+          best = i;
+          bestDistance = distance;
+        }
+      }
+      const [cell] = remaining.splice(best, 1);
+      cells[cell.y][cell.x] = 1;
+      opened.push(cell);
+    }
   }
 
   const rooms = [];
@@ -164,6 +198,7 @@ const mineMazeSlice = createSlice({
         const settings = MAZE_DIFFICULTIES[difficulty];
         const maze = createMaze(Math.random, settings.gems, {
           size: settings.size, bypassExit: difficulty !== "easy", branching: difficulty !== "easy",
+          escapeRoutes: difficulty === "hard" ? HARD_ESCAPE_ROUTES : 0,
         });
         return { payload: {
           ...maze, difficulty, startedAt: time,

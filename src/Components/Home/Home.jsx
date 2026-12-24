@@ -1,6 +1,8 @@
+import { useState } from "react";
 import { Link } from "react-router-dom";
 import { GAMES } from "../../features/home/games";
 import { useLeaderboard } from "../../features/leaderboard/LeaderboardProvider";
+import { LeaderboardStar, LeaderboardTable } from "./Leaderboard";
 import "./Home.css";
 
 function GameArt({ art }) {
@@ -124,6 +126,7 @@ function DeckIllustration() {
 
 export default function Home() {
   const { player, setPlayer } = useLeaderboard();
+  const [leaderboardOpen, setLeaderboardOpen] = useState(false);
   return (
     <main className="home">
       <div className="home-inner">
@@ -135,12 +138,33 @@ export default function Home() {
               Pick a game <span aria-hidden="true">↓</span>
             </button>
             <div className="home-actions">
-              <Link to="/leaderboard">View leaderboard</Link>
+              <button type="button" onClick={() => {
+                setLeaderboardOpen(true);
+                document.getElementById("home-leaderboard").scrollIntoView({ behavior: "smooth" });
+              }}>View leaderboard</button>
               <button type="button" onClick={() => setPlayer(null)}>Change player</button>
             </div>
           </div>
           <DeckIllustration />
         </header>
+
+        <section className="home-leaderboard" id="home-leaderboard">
+          <h2>
+            <button type="button" className="scroll-heading" aria-expanded={leaderboardOpen}
+              aria-controls="scroll-scores" onClick={() => setLeaderboardOpen(!leaderboardOpen)}>
+              <LeaderboardStar />
+              <span>Leaderboard</span>
+              <span className="scroll-chevron" aria-hidden="true">⌄</span>
+            </button>
+          </h2>
+          <div className={`scroll-unfurl${leaderboardOpen ? " is-open" : ""}`}>
+            <div className="scroll-clip">
+              <div id="scroll-scores" className="scroll-paper" aria-hidden={!leaderboardOpen} inert={!leaderboardOpen}>
+                <LeaderboardTable />
+              </div>
+            </div>
+          </div>
+        </section>
 
         <section className="home-games" id="games" aria-labelledby="games-heading">
           <div className="home-section-heading">

@@ -26,10 +26,10 @@ describe("leaderboard results", () => {
     expect(scoreEvent("reefSwim", won, { ...won, status: "over" })).toBeNull();
   });
 
-  it("records rabbit scores on level completion and at the end", () => {
+  it("records carrot scores on level completion and at the end", () => {
     const playing = { isPlaying: true };
     expect(scoreEvent("whackAMole", playing, { levelComplete: true, score: 66 }))
-      .toEqual({ game: "whackAMole", variant: "standard", value: 66 });
+      .toEqual({ game: "whackAMole", variant: "carrots-easy", value: 66 });
     expect(scoreEvent("whackAMole", playing, { gameOver: true, score: 600 }).value).toBe(600);
     expect(scoreEvent("whackAMole", { isPlaying: false }, { levelComplete: true, score: 66 })).toBeNull();
   });
@@ -41,23 +41,23 @@ describe("leaderboard results", () => {
     expect(isBetter("tetris", 0, undefined)).toBe(true);
   });
 
-  it("records completed mazes and keeps the fastest time", () => {
-    const won = { status: "won", elapsedSeconds: 42 };
+  it("records a unified maze score only on escape", () => {
+    const won = { status: "won", difficulty: "easy", collected: 3, elapsedSeconds: 42 };
     expect(scoreEvent("mineMaze", { status: "playing" }, won))
-      .toEqual({ game: "mineMaze", variant: "time", value: 42 });
+      .toEqual({ game: "mineMaze", variant: "points", value: 318 });
     expect(scoreEvent("mineMaze", won, won)).toBeNull();
-    expect(isBetter("mineMaze", 30, 42)).toBe(true);
-    expect(isBetter("mineMaze", 50, 42)).toBe(false);
+    expect(scoreEvent("mineMaze", { status: "playing" }, { ...won, status: "lost" })).toBeNull();
+    expect(isBetter("mineMaze", 320, 318, "points")).toBe(true);
+    expect(isBetter("mineMaze", 300, 318, "points")).toBe(false);
   });
 
-  it("records only escaped gems as timed-difficulty points", () => {
-    const escaped = { status: "won", difficulty: "hard", collected: 5 };
+  it("uses the same maze record for timed difficulties", () => {
+    const escaped = { status: "won", difficulty: "hard", collected: 5, elapsedSeconds: 20 };
     expect(scoreEvent("mineMaze", { status: "playing" }, escaped))
-      .toEqual({ game: "mineMaze", variant: "hard", value: 5 });
-    expect(scoreEvent("mineMaze", { status: "playing" }, { ...escaped, status: "lost" })).toBeNull();
-    expect(isBetter("mineMaze", 5, 3, "hard")).toBe(true);
-    expect(isBetter("mineMaze", 2, 3, "medium")).toBe(false);
+      .toEqual({ game: "mineMaze", variant: "points", value: 1620 });
+    expect(scoreEvent("mineMaze", { status: "playing" }, { ...escaped, difficulty: "medium", collected: 6, elapsedSeconds: 15 }))
+      .toEqual({ game: "mineMaze", variant: "points", value: 1290 });
     expect(scoreEvent("whackAMole", { isPlaying: true }, { gameOver: true, difficulty: "hard", score: 20 }))
-      .toEqual({ game: "whackAMole", variant: "hard", value: 20 });
+      .toEqual({ game: "whackAMole", variant: "carrots-hard", value: 20 });
   });
 });

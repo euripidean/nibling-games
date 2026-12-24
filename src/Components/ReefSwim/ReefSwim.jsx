@@ -1,6 +1,6 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
-import { Link } from "react-router-dom";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
 import {
   CORAL_W,
   DIFFICULTIES,
@@ -21,11 +21,23 @@ import {
 } from "../../features/reefSwim/reefSwimSlice";
 import { createSpeedBoost } from "../../features/reefSwim/boost";
 import { reefScore } from "../../features/reefSwim/scoring";
+import { playGem, playWin, playWrong, prepareSounds } from "../../utils/sounds";
 import GameControls from "../GameControls/GameControls";
+import GameResult from "../GameResult/GameResult";
 import { playSong, stopSong } from "./seahorseSong";
 import "./ReefSwim.css";
 
 const CORAL_COLOURS = ["#ff6f91", "#ff9671", "#f9c74f", "#c77dff", "#ff5d8f"];
+
+export function dispatchReefWithSounds(store, action) {
+  const previous = selectReefSwim(store.getState());
+  store.dispatch(action);
+  const current = selectReefSwim(store.getState());
+  if (previous.status !== "playing") return;
+  if (current.status === "over") playWrong();
+  else if (current.status === "won") playWin();
+  else if (current.score > previous.score) playGem();
+}
 
 function Coral({ coral, gap }) {
   const colour = CORAL_COLOURS[coral.id % CORAL_COLOURS.length];
@@ -245,6 +257,10 @@ export default function ReefSwim() {
   const stageRef = useRef(null);
   const [boosting, setBoosting] = useState(false);
   const [noBoosts, setNoBoosts] = useState(false);
+  const swim = useCallback(() => {
+    if (selectReefSwim(store.getState()).status === "ready") prepareSounds();
+    dispatch(flap());
+  }, [dispatch, store]);
   const boost = useMemo(() => createSpeedBoost({
     onChange: (active) => {
       setBoosting(active);
@@ -274,9 +290,9 @@ export default function ReefSwim() {
 
   useEffect(() => {
     if (status !== "playing") return undefined;
-    const id = setInterval(() => dispatch(tick(undefined, undefined, boost.active)), 1000 / 60);
+    const id = setInterval(() => dispatchReefWithSounds(store, tick(undefined, undefined, boost.active)), 1000 / 60);
     return () => clearInterval(id);
-  }, [status, dispatch, boost]);
+  }, [status, store, boost]);
 
   useEffect(() => saveBest(best, difficulty), [best, difficulty]);
 
@@ -297,9 +313,10 @@ export default function ReefSwim() {
         e.preventDefault();
         boost.press();
       }
-      if ((e.key === " " || e.key === "ArrowUp") && !e.target.closest?.("button, a")) {
+      if (status !== "over" && status !== "won" &&
+        (e.key === " " || e.key === "ArrowUp") && !e.target.closest?.("button, a")) {
         e.preventDefault();
-        dispatch(flap());
+        swim();
       }
     };
     const onKeyUp = (e) => {
@@ -321,7 +338,7 @@ export default function ReefSwim() {
       window.removeEventListener("blur", onBlur);
       onBlur();
     };
-  }, [dispatch, status, boost]);
+  }, [swim, status, boost]);
 
   const bubbles = useMemo(
     () =>
@@ -359,7 +376,7 @@ export default function ReefSwim() {
   return (
     <div className="rs">
       <div className="rs-top">
-        <Link to="/">← All games</Link>
+        <AllGamesLink />
         <div>
           {difficulty[0].toUpperCase() + difficulty.slice(1)} · Coral <strong>{score}{difficulty === "easy" && ` / ${EASY_GOAL}`}</strong> · Level best <strong>{best}</strong>
           <div>Boosts: <strong>{difficulty === "easy" ? "∞" : boosts}</strong></div>
@@ -370,7 +387,7 @@ export default function ReefSwim() {
         <svg
           viewBox={`0 0 ${worldWidth} ${H}`}
           preserveAspectRatio="none"
-          onPointerDown={() => dispatch(flap())}
+          onPointerDown={swim}
           role="img"
           aria-label="Reef swimming game. Tap to swim up."
         >
@@ -447,7 +464,7 @@ export default function ReefSwim() {
           <div
             className="rs-overlay rs-ready"
             onClick={(event) => {
-              if (!event.target.closest("button, .game-controls")) dispatch(flap());
+              if (!event.target.closest("button, .game-controls")) swim();
             }}
           >
             <div className="rs-ready-content">
@@ -467,7 +484,7 @@ export default function ReefSwim() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="rs-start" onClick={() => dispatch(flap())}>Start swimming</button>
+                  <button type="button" className="rs-start" onClick={swim}>Start swimming</button>
                 </div>
               </div>
               <GameControls>
@@ -478,26 +495,25 @@ export default function ReefSwim() {
           </div>
         )}
         {status === "over" && (
-          <div className="rs-overlay">
-            <h2>Splash!</h2>
-            <p>You swam past {score} coral{score === 1 ? "" : "s"}.</p>
-            <p>Points: {reefScore(difficulty, score)}</p>
-            <button
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={() => dispatch(restart())}
-            >
-              Swim again
-            </button>
-          </div>
+          <GameResult label="Swim ended">
+            <div className="rs-result">
+              <h2>Splash!</h2>
+              <p>You swam past {score} coral{score === 1 ? "" : "s"}.</p>
+              <p>Points: {reefScore(difficulty, score)}</p>
+              <button type="button" onClick={() => dispatch(restart())}>Swim again</button>
+            </div>
+          </GameResult>
         )}
         {status === "won" && (
-          <div className="rs-overlay rs-party">
-            <SeaCreatureParty />
-            <h2 role="status">Sea creature party!</h2>
-            <p>You swam past {score} corals. Hooray!</p>
-            <p>Points: {reefScore(difficulty, score)}</p>
-            <button type="button" onClick={() => dispatch(restart())}>Swim again</button>
-          </div>
+          <GameResult label="Swim complete">
+            <div className="rs-result rs-party">
+              <SeaCreatureParty />
+              <h2>Sea creature party!</h2>
+              <p>You swam past {score} corals. Hooray!</p>
+              <p>Points: {reefScore(difficulty, score)}</p>
+              <button type="button" onClick={() => dispatch(restart())}>Swim again</button>
+            </div>
+          </GameResult>
         )}
       </div>
     </div>

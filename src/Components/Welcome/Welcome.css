@@ -45,11 +45,37 @@
 .welcome-scene { display: block; flex: 0 1 360px; width: min(42%, 360px); height: auto; overflow: visible; }
 .welcome-tree-star { transform-origin: 180px 30px; animation: welcome-twinkle 2.5s ease-in-out infinite; }
 .welcome-sparkle { transform-origin: 180px 100px; animation: welcome-twinkle 3s ease-in-out infinite alternate; }
-.welcome-gift { transform-origin: 82px 277px; animation: welcome-gift-wiggle 4s ease-in-out infinite; }
+.welcome-gift { transform-origin: 82px 277px; animation: welcome-gift-wiggle 4s ease-in-out infinite; cursor: pointer; }
 .welcome-gift-right { transform-origin: 270px 277px; animation-delay: -2s; }
+.welcome-gift:focus { outline: none; }
+.welcome-gift:focus-visible { outline: 3px solid #fffaf0; outline-offset: 3px; }
+.welcome-squirrel { animation: welcome-squirrel-left 2.8s linear forwards; }
+.welcome-squirrel-right { animation-name: welcome-squirrel-right; }
+.welcome-squirrel-feet { transform-origin: 30px 55px; animation: welcome-squirrel-steps .2s ease-in-out infinite alternate; }
+.welcome-footprint { animation: welcome-footprint-appear .15s ease-out var(--footprint-delay) both; }
 @keyframes welcome-snowfall { to { transform: translateY(calc(100vh + 24px)); } }
 @keyframes welcome-twinkle { 50% { opacity: .65; transform: scale(.9); } }
 @keyframes welcome-gift-wiggle { 0%, 85%, 100% { transform: rotate(0); } 90% { transform: rotate(-4deg); } 95% { transform: rotate(4deg); } }
+@keyframes welcome-squirrel-left {
+  0% { opacity: 0; transform: translate(0, 20px) scale(.6); animation-timing-function: ease-out; }
+  14% { opacity: 1; transform: translate(0, -42px) scale(1); animation-timing-function: ease-in; }
+  28% { opacity: 1; transform: translate(-15px, -6px); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-230px, -6px); }
+}
+@keyframes welcome-squirrel-right {
+  0% { opacity: 0; transform: translate(0, 20px) scale(.6); animation-timing-function: ease-out; }
+  14% { opacity: 1; transform: translate(0, -42px) scale(1); animation-timing-function: ease-in; }
+  28% { opacity: 1; transform: translate(15px, -6px); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(230px, -6px); }
+}
+@keyframes welcome-squirrel-steps { to { transform: rotate(12deg); } }
+@keyframes welcome-footprint-appear { from { opacity: 0; } to { opacity: .9; } }
+@keyframes welcome-squirrel-reduced {
+  0%, 100% { opacity: 0; }
+  10%, 80% { opacity: 1; }
+}
 @media (max-width: 650px) {
   .welcome-card { flex-direction: column-reverse; gap: .25rem; padding: 1.5rem; text-align: center; }
   .welcome-copy { flex: auto; }
@@ -60,6 +86,9 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .welcome-snow span, .welcome-tree-star, .welcome-sparkle, .welcome-gift { animation: none; }
+  .welcome-squirrel { transform: translateY(-42px); animation: welcome-squirrel-reduced 2.8s ease both; }
+  .welcome-squirrel-feet { animation: none; }
+  .welcome-footprint { animation: welcome-footprint-appear .15s ease-out 1.2s both; }
   .welcome-snow span { top: 15%; }
   .welcome-snow span:nth-child(even) { top: 65%; }
 }

@@ -1,6 +1,6 @@
 .mine {
   min-height: 100vh;
-  padding: clamp(1rem, 3vw, 2rem);
+  padding: 1rem;
   background: #18272c;
   color: #f9f0d7;
 }
@@ -9,7 +9,7 @@
 .mine-ready .mine-wrap { display: flex; flex: 1; flex-direction: column; width: 100%; }
 .mine-ready .mine-intro { margin-bottom: 1rem; }
 .mine-ready .game-controls { margin-top: auto; }
-.mine-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.mine-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
 .mine-top a { color: #d7edce; font-weight: bold; }
 .mine button { background: #e5b34e; color: #2e281b; border: 2px solid #f7d27a; border-radius: 6px; box-shadow: 0 4px 0 #805f2b; }
 .mine button:focus-visible, .mine a:focus-visible { outline: 3px solid #8cf5db; outline-offset: 3px; }
@@ -29,7 +29,12 @@
 .mine-intro-art { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
 .mine-intro-art .mine-icon { width: 68px; height: 68px; }
 .mine-difficulties { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .75rem 0 1rem; }
-.mine-difficulties button[aria-pressed="true"] { outline: 3px solid #8cf5db; outline-offset: 2px; }
+.mine-difficulties button[aria-pressed="true"] {
+  background: #8cf5db;
+  color: #173b36;
+  border-color: #4caa9b;
+  box-shadow: inset 0 0 0 1px #4caa9b, 0 4px 0 #397c70;
+}
 .mine .game-controls kbd { min-width: 1.55em; padding-inline: .2em; }
 .mine-control-keys { white-space: nowrap; }
 .mine-stats { display: flex; justify-content: space-between; gap: .5rem; margin: 0 auto .65rem; max-width: 560px; color: #d3e2d2; font-size: clamp(.85rem, 2.8vw, 1rem); }
@@ -71,10 +76,12 @@
 .mine-down { grid-area: 2 / 2; }
 .mine-right { grid-area: 2 / 3; }
 .mine-finish { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.mine-result { padding: 1.5rem; border: 4px solid #50685c; border-radius: 12px; background: #293d39; }
+.mine-result h2 { margin: 0; color: #ffda7c; }
 @media (max-width: 400px) {
-  .mine { padding: .75rem; }
   .mine-top .mine-new { padding: .55rem .7rem; }
   .mine-heading { margin: 1.4rem 0 1rem; }
   .mine-board { border-width: 3px; }
   .mine-wall { border-width: 1px; }
 }
+@media (max-height: 450px) { .mine-result { padding: .75rem; } }

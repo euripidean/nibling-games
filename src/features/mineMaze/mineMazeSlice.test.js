@@ -45,6 +45,20 @@ function mazeChoices({ cells, gems }) {
   return { junctions, emptyDeadEnds };
 }
 
+function cycleCount(cells) {
+  let vertices = 0;
+  let edges = 0;
+  for (let y = 0; y < cells.length; y += 1) {
+    for (let x = 0; x < cells.length; x += 1) {
+      if (!cells[y][x]) continue;
+      vertices += 1;
+      if (cells[y]?.[x + 1]) edges += 1;
+      if (cells[y + 1]?.[x]) edges += 1;
+    }
+  }
+  return edges - vertices + 1;
+}
+
 describe("Gem Mine Maze", () => {
   it("generates connected mines with distinct reachable gems and a reachable exit", () => {
     for (let seed = 0; seed < 100; seed += 1) {
@@ -153,6 +167,39 @@ describe("Gem Mine Maze", () => {
         }
         expect(after.junctions).toBeGreaterThan(before.junctions * 1.2);
         expect(after.emptyDeadEnds).toBeGreaterThan(before.emptyDeadEnds * 1.2);
+      }
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("adds six spread-out escape loops to Hard while keeping a wrong turn and reachable gems", () => {
+    const random = vi.spyOn(Math, "random");
+    try {
+      for (let seed = 0; seed < 100; seed += 1) {
+        const settings = MAZE_DIFFICULTIES.hard;
+        const baseline = createMaze(seededRandom(seed), settings.gems, { size: settings.size, bypassExit: true, branching: true });
+        random.mockImplementation(seededRandom(seed));
+        const maze = reducer(undefined, startMaze(0, "hard"));
+        expect(cycleCount(maze.cells) - cycleCount(baseline.cells)).toBe(6);
+        const opened = [];
+        for (let y = 0; y < settings.size; y += 1) {
+          for (let x = 0; x < settings.size; x += 1) {
+            if (!baseline.cells[y][x] && maze.cells[y][x]) opened.push({ x, y });
+            if (baseline.cells[y][x]) expect(maze.cells[y][x]).toBe(1);
+          }
+        }
+        expect(opened).toHaveLength(6);
+        for (let i = 0; i < opened.length; i += 1) {
+          for (let j = 0; j < i; j += 1) {
+            expect(Math.abs(opened[i].x - opened[j].x) + Math.abs(opened[i].y - opened[j].y)).toBeGreaterThanOrEqual(4);
+          }
+        }
+        const wrongTurn = { x: 1, y: settings.size - 2 };
+        expect([[0, -1], [0, 1], [-1, 0], [1, 0]]
+          .filter(([dx, dy]) => maze.cells[wrongTurn.y + dy]?.[wrongTurn.x + dx])).toHaveLength(1);
+        expect(maze.gems).not.toContainEqual(wrongTurn);
+        for (const gem of maze.gems) expect(pathTo(maze.cells, START, gem)).not.toBeNull();
       }
     } finally {
       random.mockRestore();

@@ -1,3 +1,5 @@
+import { mazeScore } from "../mineMaze/scoring";
+
 export function scoreEvent(game, previous, current) {
   if (game === "tetris" && !previous.gameOver && current.gameOver) {
     return { game, variant: "standard", value: current.score };
@@ -10,12 +12,10 @@ export function scoreEvent(game, previous, current) {
     return { game, variant: current.difficulty, value: current.score };
   }
   if (game === "whackAMole" && previous.isPlaying && (current.levelComplete || current.gameOver)) {
-    return { game, variant: current.difficulty ?? "standard", value: current.score };
+    return { game, variant: `carrots-${current.difficulty ?? "easy"}`, value: current.score };
   }
   if (game === "mineMaze" && previous.status !== "won" && current.status === "won") {
-    return current.difficulty && current.difficulty !== "easy"
-      ? { game, variant: current.difficulty, value: current.collected }
-      : { game, variant: "time", value: current.elapsedSeconds };
+    return { game, variant: "points", value: mazeScore(current.difficulty, current.collected, current.elapsedSeconds) };
   }
   return null;
 }

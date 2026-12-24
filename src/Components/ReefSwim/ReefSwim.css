@@ -16,7 +16,7 @@
   padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   gap: 1rem;
   background: linear-gradient(rgba(0, 40, 70, .8), transparent);
   pointer-events: none;
@@ -56,12 +56,16 @@
   to { opacity: 0; transform: translate(-18px, -8px) scale(1.2); }
 }
 .rs-party-art { display: block; width: min(85%, 360px); height: auto; max-height: 28vh; }
+.rs-result { padding: 1rem; border: 2px solid #b5dfe6; border-radius: 14px; background: #063a5c; }
+.rs-result h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+.rs-result p { margin: .4rem 0; }
+.rs-result .rs-party-art { margin: 0 auto; }
 .rs-party-friend { animation: rs-party-dance .8s ease-in-out infinite alternate; }
 @keyframes rs-party-dance { to { transform: translateY(-5px) rotate(5deg); } }
 .rs-ready-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .rs-difficulties { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
 .rs-difficulties button { min-width: 90px; min-height: 48px; background: #e5f7fb; color: #0b4f6c; }
-.rs-difficulties button[aria-pressed="true"] { background: #ffd166; color: #263d50; box-shadow: 0 0 0 3px #fff; }
+.rs-difficulties button[aria-pressed="true"] { background: #ffd166; color: #263d50; box-shadow: inset 0 0 0 3px #d69528; }
 .rs-start { min-height: 48px; }
 .rs-difficulties button:focus-visible, .rs-start:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .rs-bubble { animation: rs-rise linear infinite; }
