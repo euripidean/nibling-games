@@ -1,14 +1,15 @@
 import { configureStore } from "@reduxjs/toolkit";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import reducer, { EASY_GOAL, FLOOR_Y, startState, SWIMMER_R, tick } from "../../features/reefSwim/reefSwimSlice";
 import { playGem, playWin, playWrong } from "../../utils/sounds";
-import { dispatchReefWithSounds } from "./ReefSwim";
+import { dispatchReefWithSounds, pressReefBoost, swimReef } from "./ReefSwim";
 
 vi.mock("../../utils/sounds", () => ({
   playGem: vi.fn(), playWin: vi.fn(), playWrong: vi.fn(), prepareSounds: vi.fn(),
 }));
 
 beforeEach(() => vi.clearAllMocks());
+afterEach(() => vi.unstubAllGlobals());
 
 function reefStore(overrides = {}) {
   const state = {
@@ -30,6 +31,39 @@ describe("reef sounds", () => {
     expect(playGem).not.toHaveBeenCalled();
     expect(playWin).not.toHaveBeenCalled();
     expect(playWrong).not.toHaveBeenCalled();
+  });
+
+  describe("reef haptics", () => {
+    it("vibrates for touch swims during play, but not keyboard swims or after the game", () => {
+      const vibrate = vi.fn();
+      vi.stubGlobal("navigator", { vibrate });
+      const store = reefStore();
+      swimReef(store, true);
+      expect(store.getState().reefSwim.vy).toBeLessThan(0);
+      expect(vibrate).toHaveBeenCalledOnce();
+      swimReef(store);
+      swimReef(reefStore({ status: "over" }), true);
+      expect(vibrate).toHaveBeenCalledOnce();
+    });
+
+    it("vibrates for a successful touch boost, not an unavailable boost", () => {
+      const vibrate = vi.fn();
+      vi.stubGlobal("navigator", { vibrate });
+      pressReefBoost({ press: () => true }, true);
+      pressReefBoost({ press: () => false }, true);
+      pressReefBoost({ press: () => true });
+      expect(vibrate).toHaveBeenCalledOnce();
+    });
+
+    it("keeps swimming and boosting when vibration is unavailable", () => {
+      vi.stubGlobal("navigator", {});
+      const store = reefStore();
+      const boost = { press: vi.fn(() => true) };
+      swimReef(store, true);
+      pressReefBoost(boost, true);
+      expect(store.getState().reefSwim.vy).toBeLessThan(0);
+      expect(boost.press).toHaveBeenCalledOnce();
+    });
   });
 
   it("plays a celebration at the Easy goal and a gentle sound on a crash", () => {

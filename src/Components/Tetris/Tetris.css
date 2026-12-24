@@ -1,6 +1,7 @@
 .tt {
   --tt-tile: 25px;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 1rem;
   position: relative;
   color: var(--tt-text);
@@ -83,3 +84,14 @@
 .tt-titanic .tt-message h2 { color: #f2d98c; text-shadow: 0 2px 8px #000; font-family: Georgia, serif; }
 .tt-titanic .tt-side { background: rgba(5, 13, 34, .55); border: 2px solid #c9a24b; border-radius: 10px; padding: .75rem; box-sizing: content-box; }
 .tt-titanic .tt-hint { color: #cfe3f2; }
+
+@media (max-width: 600px) {
+  .tt-main { display: grid; grid-template-columns: max-content max-content; grid-template-rows: max-content 1fr; }
+  .tt-center { grid-column: 1; grid-row: 1 / 3; }
+  .tt-side:first-child { grid-column: 2; grid-row: 1; }
+  .tt-side:last-child { grid-column: 2; grid-row: 2; }
+  .tt-round { width: 48px; height: 48px; font-size: 1.2rem; }
+}
+@media (max-width: 360px) {
+  .tt { --tt-tile: 16px; }
+}

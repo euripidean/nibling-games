@@ -1,5 +1,6 @@
 .home {
   min-height: 100vh;
+  min-height: 100dvh;
   padding: clamp(1rem, 3vw, 2.5rem);
   color: #293044;
   background: #f7f5ef;
