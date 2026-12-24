@@ -7,6 +7,8 @@ import {
   nextLevel,
   resetGame,
   HITS_PER_LEVEL,
+  PETER_DIFFICULTIES,
+  visibilityForLevel,
 } from "../../features/whackAMole/whackAMoleSlice";
 import { PeterRabbit } from "./PeterRabbit";
 import GameControls from "../GameControls/GameControls";
@@ -15,7 +17,6 @@ import "./WhackAMole.css";
 const GRID_SIZE = 9;
 const FIRST_APPEARANCE_DELAY = 500;
 const BETWEEN_APPEARANCES = 600;
-const visibilityForLevel = (level) => 2500 - (level - 1) * 75;
 
 function Garden() {
   return (
@@ -95,8 +96,10 @@ export default function WhackAMole() {
     isPlaying,
     gameOver,
     levelComplete,
+    difficulty,
   } = useSelector((state) => state.whackAMole);
 
+  const [selectedDifficulty, setSelectedDifficulty] = useState(difficulty);
   const [target, setTarget] = useState(null);
   const [carrotReminder, setCarrotReminder] = useState(false);
   const scheduleNextMole = useRef(null);
@@ -118,12 +121,12 @@ export default function WhackAMole() {
     const spawnMole = () => {
       setTarget({
         position: Math.floor(Math.random() * GRID_SIZE),
-        kind: Math.random() < 0.25 ? "carrot" : "rabbit",
+        kind: Math.random() < PETER_DIFFICULTIES[difficulty].carrotChance ? "carrot" : "rabbit",
       });
       timeout = setTimeout(() => {
         setTarget(null);
         scheduleNext();
-      }, visibilityForLevel(currentLevel));
+      }, visibilityForLevel(difficulty, currentLevel));
     };
     scheduleNextMole.current = scheduleNext;
     timeout = setTimeout(spawnMole, FIRST_APPEARANCE_DELAY);
@@ -132,12 +135,12 @@ export default function WhackAMole() {
       scheduleNextMole.current = null;
       setTarget(null);
     };
-  }, [isPlaying, currentLevel]);
+  }, [isPlaying, currentLevel, difficulty]);
 
   const handleGameStart = () => {
     setCarrotReminder(false);
     dispatch(resetGame());
-    dispatch(startGame());
+    dispatch(startGame(selectedDifficulty));
   };
 
   const handleTargetHit = () => {
@@ -156,7 +159,9 @@ export default function WhackAMole() {
   };
 
   const handlePlayAgain = () => {
-    handleGameStart();
+    setCarrotReminder(false);
+    dispatch(resetGame());
+    dispatch(startGame(difficulty));
   };
 
   if (gameOver) {
@@ -169,6 +174,9 @@ export default function WhackAMole() {
           <p className="level-reached">You reached Level {currentLevel}!</p>
           <button className="btn btn-primary" onClick={handlePlayAgain}>
             Play Again
+          </button>
+          <button className="btn btn-primary" onClick={() => dispatch(resetGame())}>
+            Choose difficulty
           </button>
         </div>
       </div>
@@ -193,16 +201,23 @@ export default function WhackAMole() {
 
   if (!isPlaying && currentLevel === 1) {
     return (
-      <div className="whack-game">
+      <div className="whack-game whack-ready">
         <Garden />
         <div className="start-screen">
           <h1>Catch Peter in the Garden!</h1>
           <p className="subtitle">Peter Rabbit is hiding in Mr. McGregor's garden!</p>
-          <GameControls><p>Tap Peter, not the carrots!</p></GameControls>
+          <div className="whack-difficulties" role="group" aria-label="Choose difficulty">
+            {Object.keys(PETER_DIFFICULTIES).map((level) => (
+              <button key={level} type="button" className="btn" aria-pressed={selectedDifficulty === level} onClick={() => setSelectedDifficulty(level)}>
+                {level[0].toUpperCase() + level.slice(1)}
+              </button>
+            ))}
+          </div>
           <button className="btn btn-primary btn-large" onClick={handleGameStart}>
             Start Game
           </button>
         </div>
+        <GameControls><p>Tap Peter, not the carrots!</p></GameControls>
       </div>
     );
   }

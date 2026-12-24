@@ -56,6 +56,16 @@ describe("local leaderboard", () => {
     expect(loadRecords()).toEqual([old, { ...time, value: 65 }]);
   });
 
+  it("keeps the highest escaped gem score separately from the fastest time", () => {
+    const record = { player: "Dylan", game: "mineMaze", variant: "medium", value: 4 };
+    saveRecord(record);
+    saveRecord({ ...record, value: 2 });
+    saveRecord({ ...record, value: 6 });
+    saveRecord({ ...record, variant: "hard", value: 3 });
+    saveRecord({ ...record, variant: "time", value: 50 });
+    expect(loadRecords()).toEqual([{ ...record, value: 6 }, { ...record, variant: "hard", value: 3 }, { ...record, variant: "time", value: 50 }]);
+  });
+
   it("does not overwrite unreadable data and surfaces storage failures", () => {
     data.set(STORAGE_KEY, "not json");
     expect(() => saveRecord({ player: "Dylan", game: "tetris", variant: "standard", value: 4 })).toThrow();

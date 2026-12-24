@@ -35,6 +35,16 @@
 .rs-overlay h2 { font-size: 2.2rem; margin: 0; }
 .rs-overlay p { margin: .25rem 0; }
 .rs-overlay button { pointer-events: auto; }
+.rs-overlay.rs-ready { justify-content: flex-start; padding-bottom: max(1rem, env(safe-area-inset-bottom)); overflow-y: auto; pointer-events: auto; }
+.rs-ready-content { display: flex; flex-direction: column; width: min(100%, 560px); min-height: 100%; margin: 0 auto; }
+.rs-ready-card {
+  margin: auto 0;
+  padding: 1rem;
+  border: 2px solid #b5dfe6;
+  border-radius: 14px;
+  background: #063a5c;
+}
+.rs-ready-card p { margin: .5rem 0; }
 .rs-boost {
   position: absolute; top: 6.5rem; right: 1rem; padding: .35rem .7rem;
   border: 2px solid #fff; border-radius: 1rem; background: #ffb347; color: #063a5c;

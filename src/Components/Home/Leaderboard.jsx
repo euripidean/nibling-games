@@ -10,7 +10,9 @@ const BASE_ROWS = [
   { game: "tetris", variant: "standard", label: "Tetris" },
   { game: "titanicQuiz", variant: "standard", label: "Titanic Quiz" },
   { game: "whackAMole", variant: "standard", label: "Whack Peter Rabbit" },
-  { game: "mineMaze", variant: "time", label: "Gem Mine Maze" },
+  { game: "mineMaze", variant: "time", label: "Gem Mine Maze · Easy" },
+  { game: "mineMaze", variant: "medium", label: "Gem Mine Maze · Medium" },
+  { game: "mineMaze", variant: "hard", label: "Gem Mine Maze · Hard" },
 ];
 
 export default function Leaderboard() {
@@ -41,8 +43,12 @@ export default function Leaderboard() {
                     <th scope="row">{row.label}</th>
                     {PLAYERS.map((name) => {
                       const record = records.find((r) => r.player === name && r.game === row.game && r.variant === row.variant);
-                      const value = row.game === "reefSwim" ? bestReefScore(records, name) : record?.value;
-                      return <td key={name}>{value == null ? "—" : row.game === "mineMaze" ? formatMazeTime(value) : value}</td>;
+                      const rabbitScores = row.game === "whackAMole"
+                        ? records.filter((r) => r.player === name && r.game === row.game && ["standard", "easy", "medium", "hard"].includes(r.variant)).map((r) => r.value)
+                        : [];
+                      const value = row.game === "reefSwim" ? bestReefScore(records, name)
+                        : rabbitScores.length ? Math.max(...rabbitScores) : record?.value;
+                      return <td key={name}>{value == null ? "—" : row.game === "mineMaze" && row.variant === "time" ? formatMazeTime(value) : value}</td>;
                     })}
                   </tr>
                 ))}

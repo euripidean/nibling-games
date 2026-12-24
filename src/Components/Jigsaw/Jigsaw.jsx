@@ -81,7 +81,6 @@ function Setup() {
       })}
       <div className="jg-samples jg-own-picture">
         <label className="jg-sample jg-upload">
-          <span className="jg-plus">📷</span>
           <span>Use my own picture</span>
           <input
             type="file"
@@ -174,11 +173,11 @@ function Play() {
     <div className="jg-play">
       <div className="jg-bar">
         <span>
-          🧩 {placedCount} / {pieces.length}
+          Pieces: {placedCount} / {pieces.length}
         </span>
         <button className="secondary" onMouseDown={() => setPeek(true)} onMouseUp={() => setPeek(false)}
           onMouseLeave={() => setPeek(false)} onTouchStart={() => setPeek(true)} onTouchEnd={() => setPeek(false)}>
-          👁 Hold to peek
+          Hold to peek
         </button>
         <button className="secondary" onClick={() => dispatch(backToSetup())}>
           New puzzle
@@ -244,7 +243,7 @@ function Play() {
 
       {phase === "won" && (
         <div className="jg-win">
-          <h2>🎉 Puzzle complete!</h2>
+          <h2>Puzzle complete!</h2>
           <div className="jg-choices">
             <button onClick={() => dispatch(start({ image, target: game.target }))}>
               Same picture again
@@ -266,7 +265,7 @@ export default function Jigsaw() {
     <div className="jg">
       <div className="jg-top">
         <Link to="/">← All games</Link>
-        <h1>🧩 Jigsaw</h1>
+        <h1>Jigsaw</h1>
       </div>
       {phase === "setup" ? <Setup /> : <Play />}
     </div>

@@ -14,7 +14,6 @@
 .jg-sample img { width: 100%; aspect-ratio: 3 / 2; object-fit: contain; background: #edf2f7; border-radius: 8px; }
 .jg-upload { justify-content: center; min-height: 110px; }
 .jg-own-picture { margin-top: 1rem; }
-.jg-plus { font-size: 2rem; }
 .jg-chosen img { display: block; max-width: 220px; border-radius: 8px; margin-top: .4rem; }
 .jg-choices { display: flex; flex-wrap: wrap; gap: .5rem; }
 .jg-choices button { background: #fff; color: #222; border: 3px solid transparent; }

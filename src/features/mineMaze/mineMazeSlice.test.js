@@ -1,11 +1,48 @@
-import { describe, expect, it } from "vitest";
-import reducer, { createMaze, EXIT, formatMazeTime, GEM_COUNT, MAZE_SIZE, move, resetMaze, START, startMaze } from "./mineMazeSlice";
+import { describe, expect, it, vi } from "vitest";
+import reducer, { createMaze, EXIT, exitForSize, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, MAZE_SIZE, move, resetMaze, START, startMaze, tick } from "./mineMazeSlice";
 
 function seededRandom(seed) {
   return () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 2 ** 32;
   };
+}
+
+function pathTo(cells, start, end) {
+  const exit = exitForSize(cells.length);
+  const queue = [{ ...start, path: [] }];
+  const seen = new Set([`${start.x},${start.y}`]);
+  for (let i = 0; i < queue.length; i += 1) {
+    const { x, y, path } = queue[i];
+    if (x === end.x && y === end.y) return path;
+    for (const [direction, dx, dy] of [["up", 0, -1], ["down", 0, 1], ["left", -1, 0], ["right", 1, 0]]) {
+      const next = { x: x + dx, y: y + dy };
+      const key = `${next.x},${next.y}`;
+      const crossesExit = next.x === exit.x && next.y === exit.y && (end.x !== exit.x || end.y !== exit.y);
+      if (cells[next.y]?.[next.x] && !seen.has(key) && !crossesExit) {
+        seen.add(key);
+        queue.push({ ...next, path: [...path, direction] });
+      }
+    }
+  }
+  return null;
+}
+
+function mazeChoices({ cells, gems }) {
+  const exit = exitForSize(cells.length);
+  let junctions = 0;
+  let emptyDeadEnds = 0;
+  for (let y = 0; y < cells.length; y += 1) {
+    for (let x = 0; x < cells.length; x += 1) {
+      if (!cells[y][x]) continue;
+      const neighbors = [[0, -1], [0, 1], [-1, 0], [1, 0]]
+        .filter(([dx, dy]) => cells[y + dy]?.[x + dx]).length;
+      if (neighbors >= 3) junctions += 1;
+      if (neighbors === 1 && !(x === START.x && y === START.y) && !(x === exit.x && y === exit.y) &&
+        !gems.some((gem) => gem.x === x && gem.y === y)) emptyDeadEnds += 1;
+    }
+  }
+  return { junctions, emptyDeadEnds };
 }
 
 describe("Gem Mine Maze", () => {
@@ -73,5 +110,139 @@ describe("Gem Mine Maze", () => {
     expect(formatMazeTime(0)).toBe("0:00");
     expect(formatMazeTime(65)).toBe("1:05");
     expect(formatMazeTime(3600)).toBe("60:00");
+  });
+
+  it("starts timed difficulties with more gems and safe worm spawns", () => {
+    const medium = reducer(undefined, startMaze(1000, "medium"));
+    const hard = reducer(undefined, startMaze(1000, "hard"));
+    expect(medium.cells).toHaveLength(15);
+    expect(medium.cells.every((row) => row.length === 15)).toBe(true);
+    expect(hard.cells).toHaveLength(17);
+    expect(hard.cells.every((row) => row.length === 17)).toBe(true);
+    expect(medium.gems).toHaveLength(MAZE_DIFFICULTIES.medium.gems);
+    expect(medium.worms).toEqual([]);
+    expect(hard.gems).toHaveLength(MAZE_DIFFICULTIES.hard.gems);
+    expect(hard.worms).toHaveLength(2);
+    expect(new Set(hard.worms.map(({ x, y }) => `${x},${y}`)).size).toBe(2);
+    for (const worm of hard.worms) {
+      expect(worm).not.toEqual(START);
+      expect(worm).not.toEqual(exitForSize(17));
+      expect(hard.gems).not.toContainEqual(worm);
+      expect(hard.cells[worm.y][worm.x]).toBe(1);
+    }
+  });
+
+  it("adds more junctions and wrong turns to timed mazes", () => {
+    const random = vi.spyOn(Math, "random");
+    try {
+      for (const difficulty of ["medium", "hard"]) {
+        const settings = MAZE_DIFFICULTIES[difficulty];
+        const before = { junctions: 0, emptyDeadEnds: 0 };
+        const after = { junctions: 0, emptyDeadEnds: 0 };
+        for (let seed = 0; seed < 100; seed += 1) {
+          const previous = createMaze(seededRandom(seed), settings.gems, { size: settings.size, bypassExit: true });
+          random.mockImplementation(seededRandom(seed));
+          const current = reducer(undefined, startMaze(0, difficulty));
+          const previousChoices = mazeChoices(previous);
+          const currentChoices = mazeChoices(current);
+          expect(currentChoices.emptyDeadEnds).toBeGreaterThan(0);
+          for (const key of ["junctions", "emptyDeadEnds"]) {
+            before[key] += previousChoices[key];
+            after[key] += currentChoices[key];
+          }
+        }
+        expect(after.junctions).toBeGreaterThan(before.junctions * 1.2);
+        expect(after.emptyDeadEnds).toBeGreaterThan(before.emptyDeadEnds * 1.2);
+      }
+    } finally {
+      random.mockRestore();
+    }
+  });
+
+  it("makes every timed-mode gem reachable without crossing the exit", () => {
+    const random = vi.spyOn(Math, "random");
+    let previouslyBlocked = 0;
+    let wormOutsideEasyMaze = false;
+    try {
+      for (let seed = 0; seed < 100; seed += 1) {
+        for (const difficulty of ["medium", "hard"]) {
+          const settings = MAZE_DIFFICULTIES[difficulty];
+          const original = createMaze(seededRandom(seed), settings.gems, { size: settings.size });
+          if (original.gems.some((gem) => !pathTo(original.cells, START, gem))) previouslyBlocked += 1;
+          random.mockImplementation(seededRandom(seed));
+          const maze = reducer(undefined, startMaze(0, difficulty));
+          if (maze.worms.some((worm) => worm.x >= MAZE_SIZE - 1 || worm.y >= MAZE_SIZE - 1)) wormOutsideEasyMaze = true;
+          for (const gem of maze.gems) {
+            expect(pathTo(maze.cells, START, gem)).not.toBeNull();
+          }
+          expect(pathTo(maze.cells, START, exitForSize(settings.size))).not.toBeNull();
+        }
+      }
+    } finally {
+      random.mockRestore();
+    }
+    expect(previouslyBlocked).toBeGreaterThan(0);
+    expect(wormOutsideEasyMaze).toBe(true);
+  });
+
+  it("allows timed escapes with any number of gems but not at or after the deadline", () => {
+    for (const [difficulty, size, seconds] of [["medium", 15, 60], ["hard", 17, 45]]) {
+      const cells = Array.from({ length: size }, () => Array(size).fill(0));
+      const exit = exitForSize(size);
+      cells[exit.y][exit.x - 1] = 1;
+      cells[exit.y][exit.x] = 1;
+      const playing = {
+        ...reducer(undefined, startMaze(1000, difficulty)), cells, position: { x: exit.x - 1, y: exit.y },
+        collected: 4, gems: [], worms: [], nextWormAt: null, nextGemFadeAt: null,
+      };
+      const deadline = 1000 + seconds * 1000;
+      expect(reducer(playing, move("right", deadline - 1))).toMatchObject({ status: "won", collected: 4 });
+      expect(reducer(playing, move("right", deadline))).toMatchObject({ status: "lost", lossReason: "time" });
+      expect(reducer(playing, tick(deadline))).toMatchObject({ status: "lost", lossReason: "time" });
+    }
+  });
+
+  it("can collect every gem and escape a generated medium maze", () => {
+    const settings = MAZE_DIFFICULTIES.medium;
+    let state = { ...reducer(undefined, startMaze(0, "medium")), ...createMaze(seededRandom(3), settings.gems, { size: settings.size, bypassExit: true, branching: true }) };
+    let now = 0;
+    const travel = (destination) => {
+      for (const direction of pathTo(state.cells, state.position, destination)) {
+        now += 100;
+        state = reducer(state, move(direction, now));
+      }
+    };
+    while (state.gems.length) {
+      travel(state.gems[0]);
+      expect(state.status).toBe("playing");
+    }
+    travel(exitForSize(settings.size));
+    expect(state.status).toBe("won");
+    expect(state.collected).toBe(MAZE_DIFFICULTIES.medium.gems);
+    expect(state.elapsedSeconds).toBeLessThan(MAZE_DIFFICULTIES.medium.seconds);
+  });
+
+  it("moves worms through passages and catches the miner, including on player movement", () => {
+    const cells = Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(0));
+    for (let x = 1; x <= 4; x += 1) cells[1][x] = 1;
+    const playing = {
+      ...reducer(undefined, startMaze(0, "hard")), cells, position: { x: 1, y: 1 },
+      worms: [{ x: 4, y: 1 }], gems: [], nextWormAt: 1400,
+    };
+    const moved = reducer(playing, tick(1400));
+    expect(moved.worms).toEqual([{ x: 3, y: 1 }]);
+    expect(reducer(moved, tick(4200))).toMatchObject({ status: "lost", lossReason: "worm" });
+    expect(reducer({ ...playing, worms: [{ x: 2, y: 1 }] }, move("right", 1)))
+      .toMatchObject({ status: "lost", lossReason: "worm" });
+  });
+
+  it("fades uncollected gems on hard, including after delayed ticks", () => {
+    const playing = {
+      ...reducer(undefined, startMaze(0, "hard")),
+      worms: [], nextWormAt: null,
+      gems: [{ x: 2, y: 1 }, { x: 3, y: 1 }, { x: 4, y: 1 }],
+    };
+    expect(reducer(playing, tick(19999)).gems).toHaveLength(3);
+    expect(reducer(playing, tick(30000)).gems).toEqual([{ x: 4, y: 1 }]);
   });
 });

@@ -36,12 +36,17 @@
 .whack-game h1,
 .whack-game h2 { color: #315d36; }
 .whack-game .start-screen h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+.whack-ready { justify-content: flex-start; min-height: 100dvh; }
+.whack-ready .start-screen { margin: auto 0; }
+.whack-game > .game-controls { width: min(100%, 520px); }
 .whack-game .subtitle { font-size: 1.1rem; }
 .whack-game .btn {
   background: #b36136;
   box-shadow: 0 4px 0 #824426;
   padding: .8rem 1.6rem;
 }
+.whack-difficulties { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; }
+.whack-difficulties button[aria-pressed="true"] { outline: 3px solid #315d36; outline-offset: 2px; }
 .whack-game .btn:focus-visible,
 .whack-game .mole:focus-visible,
 .whack-home:focus-visible { outline: 4px solid #fff3a4; outline-offset: 3px; }

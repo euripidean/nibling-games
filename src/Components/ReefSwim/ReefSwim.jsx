@@ -444,33 +444,42 @@ export default function ReefSwim() {
           <div className="rs-boost" role="status">No boosts left!</div>
         )}
         {status === "ready" && (
-          <div className="rs-overlay">
-            <h2>Reef Swim</h2>
-            <p>Choose your level:</p>
-            <div className="rs-ready-actions">
-              <div className="rs-difficulties" role="group" aria-label="Choose difficulty">
-                {["easy", "medium", "hard"].map((level) => (
-                  <button
-                    key={level}
-                    type="button"
-                    aria-pressed={difficulty === level}
-                    onClick={() => dispatch(selectDifficulty(level))}
-                  >
-                    {level[0].toUpperCase() + level.slice(1)}
-                  </button>
-                ))}
+          <div
+            className="rs-overlay rs-ready"
+            onClick={(event) => {
+              if (!event.target.closest("button, .game-controls")) dispatch(flap());
+            }}
+          >
+            <div className="rs-ready-content">
+              <div className="rs-ready-card">
+                <h2>Reef Swim</h2>
+                <p>Choose your level:</p>
+                <div className="rs-ready-actions">
+                  <div className="rs-difficulties" role="group" aria-label="Choose difficulty">
+                    {["easy", "medium", "hard"].map((level) => (
+                      <button
+                        key={level}
+                        type="button"
+                        aria-pressed={difficulty === level}
+                        onClick={() => dispatch(selectDifficulty(level))}
+                      >
+                        {level[0].toUpperCase() + level.slice(1)}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="rs-start" onClick={() => dispatch(flap())}>Start swimming</button>
+                </div>
               </div>
-              <button type="button" className="rs-start" onClick={() => dispatch(flap())}>Start swimming</button>
+              <GameControls>
+                <p>Tap / click / <kbd>Space</kbd> / <kbd aria-label="up arrow">↑</kbd> — up</p>
+                <p>Tap / hold <kbd aria-label="right arrow">→</kbd> — boost</p>
+              </GameControls>
             </div>
-            <GameControls>
-              <p>Tap / click / <kbd>Space</kbd> / <kbd aria-label="up arrow">↑</kbd> — up</p>
-              <p>Tap / hold <kbd aria-label="right arrow">→</kbd> — boost</p>
-            </GameControls>
           </div>
         )}
         {status === "over" && (
           <div className="rs-overlay">
-            <h2>Splash! 🌊</h2>
+            <h2>Splash!</h2>
             <p>You swam past {score} coral{score === 1 ? "" : "s"}.</p>
             <p>Points: {reefScore(difficulty, score)}</p>
             <button
@@ -484,7 +493,7 @@ export default function ReefSwim() {
         {status === "won" && (
           <div className="rs-overlay rs-party">
             <SeaCreatureParty />
-            <h2 role="status">Sea creature party! 🎉</h2>
+            <h2 role="status">Sea creature party!</h2>
             <p>You swam past {score} corals. Hooray!</p>
             <p>Points: {reefScore(difficulty, score)}</p>
             <button type="button" onClick={() => dispatch(restart())}>Swim again</button>

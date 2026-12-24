@@ -5,6 +5,10 @@
   color: #f9f0d7;
 }
 .mine-wrap { max-width: 720px; margin: 0 auto; }
+.mine-ready { display: flex; flex-direction: column; min-height: 100dvh; }
+.mine-ready .mine-wrap { display: flex; flex: 1; flex-direction: column; width: 100%; }
+.mine-ready .mine-intro { margin-bottom: 1rem; }
+.mine-ready .game-controls { margin-top: auto; }
 .mine-top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
 .mine-top a { color: #d7edce; font-weight: bold; }
 .mine button { background: #e5b34e; color: #2e281b; border: 2px solid #f7d27a; border-radius: 6px; box-shadow: 0 4px 0 #805f2b; }
@@ -24,14 +28,16 @@
 .mine-intro p { max-width: 32rem; margin: 0 auto 1.5rem; color: #d5e0d1; line-height: 1.5; }
 .mine-intro-art { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
 .mine-intro-art .mine-icon { width: 68px; height: 68px; }
-.mine-intro .game-controls kbd { min-width: 1.55em; padding-inline: .2em; }
+.mine-difficulties { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .75rem 0 1rem; }
+.mine-difficulties button[aria-pressed="true"] { outline: 3px solid #8cf5db; outline-offset: 2px; }
+.mine .game-controls kbd { min-width: 1.55em; padding-inline: .2em; }
 .mine-control-keys { white-space: nowrap; }
 .mine-stats { display: flex; justify-content: space-between; gap: .5rem; margin: 0 auto .65rem; max-width: 560px; color: #d3e2d2; font-size: clamp(.85rem, 2.8vw, 1rem); }
 .mine-stats strong { color: #ffda7c; }
 .mine-board {
   display: grid;
-  grid-template-columns: repeat(11, minmax(0, 1fr));
-  grid-template-rows: repeat(11, minmax(0, 1fr));
+  grid-template-columns: repeat(var(--maze-size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--maze-size), minmax(0, 1fr));
   width: min(100%, 560px);
   aspect-ratio: 1;
   margin: 0 auto;
@@ -64,7 +70,7 @@
 .mine-left { grid-area: 2 / 1; }
 .mine-down { grid-area: 2 / 2; }
 .mine-right { grid-area: 2 / 3; }
-.mine-finish { text-align: center; }
+.mine-finish { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
 @media (max-width: 400px) {
   .mine { padding: .75rem; }
   .mine-top .mine-new { padding: .55rem .7rem; }

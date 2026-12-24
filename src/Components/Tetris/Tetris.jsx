@@ -126,7 +126,7 @@ export default function Tetris() {
               className={t.id === themeId ? "active" : ""}
               onClick={() => dispatch(setTheme(t.id))}
             >
-              {t.emoji} {t.name}
+              {t.name}
             </button>
           ))}
         </div>

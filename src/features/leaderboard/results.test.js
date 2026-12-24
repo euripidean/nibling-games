@@ -49,4 +49,15 @@ describe("leaderboard results", () => {
     expect(isBetter("mineMaze", 30, 42)).toBe(true);
     expect(isBetter("mineMaze", 50, 42)).toBe(false);
   });
+
+  it("records only escaped gems as timed-difficulty points", () => {
+    const escaped = { status: "won", difficulty: "hard", collected: 5 };
+    expect(scoreEvent("mineMaze", { status: "playing" }, escaped))
+      .toEqual({ game: "mineMaze", variant: "hard", value: 5 });
+    expect(scoreEvent("mineMaze", { status: "playing" }, { ...escaped, status: "lost" })).toBeNull();
+    expect(isBetter("mineMaze", 5, 3, "hard")).toBe(true);
+    expect(isBetter("mineMaze", 2, 3, "medium")).toBe(false);
+    expect(scoreEvent("whackAMole", { isPlaying: true }, { gameOver: true, difficulty: "hard", score: 20 }))
+      .toEqual({ game: "whackAMole", variant: "hard", value: 20 });
+  });
 });

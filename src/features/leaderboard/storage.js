@@ -23,7 +23,7 @@ export function saveRecord(entry) {
   const index = records.findIndex((record) =>
     record.player === entry.player && record.game === entry.game && record.variant === entry.variant
   );
-  if (isBetter(entry.game, entry.value, index < 0 ? undefined : records[index].value)) {
+  if (isBetter(entry.game, entry.value, index < 0 ? undefined : records[index].value, entry.variant)) {
     if (index < 0) records.push(entry);
     else records[index] = entry;
     localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
