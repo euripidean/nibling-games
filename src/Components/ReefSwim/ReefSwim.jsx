@@ -3,7 +3,6 @@ import { useDispatch, useSelector, useStore } from "react-redux";
 import { Link } from "react-router-dom";
 import {
   CORAL_W,
-  BOOST_EVERY,
   DIFFICULTIES,
   EASY_GOAL,
   FLOOR_Y,
@@ -21,7 +20,8 @@ import {
   useBoost,
 } from "../../features/reefSwim/reefSwimSlice";
 import { createSpeedBoost } from "../../features/reefSwim/boost";
-import { REEF_MULTIPLIERS, reefScore } from "../../features/reefSwim/scoring";
+import { reefScore } from "../../features/reefSwim/scoring";
+import GameControls from "../GameControls/GameControls";
 import { playSong, stopSong } from "./seahorseSong";
 import "./ReefSwim.css";
 
@@ -440,8 +440,8 @@ export default function ReefSwim() {
           <Fish x={SWIMMER_X} y={y} tilt={tilt} boosting={status === "playing" && boosting} />
         </svg>
 
-        {status === "playing" && (boosting || noBoosts) && (
-          <div className="rs-boost" role="status">{boosting ? "Speed boost!" : "No boosts left!"}</div>
+        {status === "playing" && noBoosts && (
+          <div className="rs-boost" role="status">No boosts left!</div>
         )}
         {status === "ready" && (
           <div className="rs-overlay">
@@ -456,21 +456,16 @@ export default function ReefSwim() {
                     aria-pressed={difficulty === level}
                     onClick={() => dispatch(selectDifficulty(level))}
                   >
-                    {level[0].toUpperCase() + level.slice(1)} ×{REEF_MULTIPLIERS[level]}
+                    {level[0].toUpperCase() + level.slice(1)}
                   </button>
                 ))}
               </div>
               <button type="button" className="rs-start" onClick={() => dispatch(flap())}>Start swimming</button>
             </div>
-            <p className="rs-difficulty-description">
-              {difficulty === "easy" && `Swim past ${EASY_GOAL} corals to reach the party! Unlimited boosts!`}
-              {difficulty === "medium" && `Fewer jellyfish. Earn a boost every ${BOOST_EVERY.medium} corals!`}
-              {difficulty === "hard" && `Earn a boost every ${BOOST_EVERY.hard} corals!`}
-            </p>
-            <div className="rs-controls">
-              <p>Tap, click or press <kbd>Space</kbd> or <kbd aria-label="up arrow">↑</kbd> to swim up!</p>
-              <p>Tap or hold <kbd aria-label="right arrow">→</kbd> to swim faster!</p>
-            </div>
+            <GameControls>
+              <p>Tap / click / <kbd>Space</kbd> / <kbd aria-label="up arrow">↑</kbd> — up</p>
+              <p>Tap / hold <kbd aria-label="right arrow">→</kbd> — boost</p>
+            </GameControls>
           </div>
         )}
         {status === "over" && (

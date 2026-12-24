@@ -24,6 +24,8 @@
 .mine-intro p { max-width: 32rem; margin: 0 auto 1.5rem; color: #d5e0d1; line-height: 1.5; }
 .mine-intro-art { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
 .mine-intro-art .mine-icon { width: 68px; height: 68px; }
+.mine-intro .game-controls kbd { min-width: 1.55em; padding-inline: .2em; }
+.mine-control-keys { white-space: nowrap; }
 .mine-stats { display: flex; justify-content: space-between; gap: .5rem; margin: 0 auto .65rem; max-width: 560px; color: #d3e2d2; font-size: clamp(.85rem, 2.8vw, 1rem); }
 .mine-stats strong { color: #ffda7c; }
 .mine-board {
@@ -63,7 +65,6 @@
 .mine-down { grid-area: 2 / 2; }
 .mine-right { grid-area: 2 / 3; }
 .mine-finish { text-align: center; }
-.mine-hint { margin: 1.5rem auto 0; color: #b7c9bd; text-align: center; line-height: 1.5; font-size: .9rem; }
 @media (max-width: 400px) {
   .mine { padding: .75rem; }
   .mine-top .mine-new { padding: .55rem .7rem; }

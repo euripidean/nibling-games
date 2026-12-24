@@ -40,12 +40,6 @@
   border: 2px solid #fff; border-radius: 1rem; background: #ffb347; color: #063a5c;
   font-size: 1.1rem; font-weight: 700; pointer-events: none;
 }
-.rs-controls { max-width: 32rem; font-size: clamp(1.1rem, 2.5vw, 1.4rem); line-height: 1.6; }
-.rs-controls kbd {
-  display: inline-block; min-width: 1.8em; padding: .05em .4em;
-  border: 2px solid #fff; border-radius: .4em; background: #e5f7fb; color: #0b4f6c;
-  box-shadow: 0 3px 0 #75b9cf; font: inherit; font-weight: 700; line-height: 1.3; text-align: center;
-}
 .rs-boost-bubble { transform-box: fill-box; transform-origin: center; animation: rs-boost-bubble .6s ease-out infinite; }
 @keyframes rs-boost-bubble {
   from { opacity: 1; transform: translate(0, 0) scale(.7); }
@@ -60,7 +54,6 @@
 .rs-difficulties button[aria-pressed="true"] { background: #ffd166; color: #263d50; box-shadow: 0 0 0 3px #fff; }
 .rs-start { min-height: 48px; }
 .rs-difficulties button:focus-visible, .rs-start:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
-.rs-difficulty-description { max-width: 30rem; min-height: 1.5em; }
 .rs-bubble { animation: rs-rise linear infinite; }
 .rs-bubble-sway { fill: rgba(255, 255, 255, 0.35); stroke: rgba(255, 255, 255, 0.5); animation: rs-wobble ease-in-out infinite alternate; }
 @keyframes rs-rise { to { transform: translateY(-660px); } }
@@ -106,7 +99,7 @@
 }
 
 @media (max-height: 450px) {
-  .rs-overlay { padding: 3rem 1rem .5rem; gap: .2rem; }
+  .rs-overlay { padding: 4.5rem 1rem .5rem; gap: .2rem; }
   .rs-overlay h2 { font-size: 1.5rem; }
   .rs-overlay p { margin: 0; }
   .rs-party-art { max-height: 20vh; }

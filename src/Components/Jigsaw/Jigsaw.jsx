@@ -240,9 +240,7 @@ function Play() {
           );
         })}
       </svg>
-      <p className="jg-note">
-        Drag the pieces into place. {rows} × {cols} pieces.
-      </p>
+      <p className="jg-note">{rows} × {cols} pieces.</p>
 
       {phase === "won" && (
         <div className="jg-win">

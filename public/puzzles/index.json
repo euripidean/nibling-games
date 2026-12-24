@@ -8,5 +8,7 @@
   { "name": "Minecraft", "file": "minecraft.webp", "group": "downloaded" },
   { "name": "Octonauts", "file": "octonauts.jpg", "group": "downloaded" },
   { "name": "Paw Patrol", "file": "paw-patrol.avif", "group": "downloaded" },
-  { "name": "Peter Rabbit", "file": "peter-rabbit.jpg", "group": "downloaded" }
+  { "name": "Peter Rabbit", "file": "peter-rabbit.jpg", "group": "downloaded" },
+  { "name": "The Snowman", "file": "snowman.jpg", "group": "downloaded" },
+  { "name": "The Snowman and the Snowdog", "file": "snowman-snowdog.jpg", "group": "downloaded" }
 ]

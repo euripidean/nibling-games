@@ -9,6 +9,7 @@ import {
   HITS_PER_LEVEL,
 } from "../../features/whackAMole/whackAMoleSlice";
 import { PeterRabbit } from "./PeterRabbit";
+import GameControls from "../GameControls/GameControls";
 import "./WhackAMole.css";
 
 const GRID_SIZE = 9;
@@ -197,15 +198,7 @@ export default function WhackAMole() {
         <div className="start-screen">
           <h1>Catch Peter in the Garden!</h1>
           <p className="subtitle">Peter Rabbit is hiding in Mr. McGregor's garden!</p>
-          <div className="instructions">
-            <h3>How to Play:</h3>
-            <ul>
-              <li>Tap Peter when he pops up!</li>
-              <li>Leave the carrots alone!</li>
-              <li>Catch Peter {HITS_PER_LEVEL} times to finish each level.</li>
-              <li>There are 10 levels. No timer!</li>
-            </ul>
-          </div>
+          <GameControls><p>Tap Peter, not the carrots!</p></GameControls>
           <button className="btn btn-primary btn-large" onClick={handleGameStart}>
             Start Game
           </button>

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
 import { EXIT, formatMazeTime, GEM_COUNT, move, startMaze } from "../../features/mineMaze/mineMazeSlice";
+import GameControls from "../GameControls/GameControls";
 import "./MineMaze.css";
 
 const KEYS = {
@@ -88,7 +89,9 @@ export default function MineMaze() {
           <section className="mine-intro">
             <div className="mine-intro-art"><Miner /><Gem /><Exit unlocked /></div>
             <h2>Ready to explore?</h2>
-            <p>Use the arrow keys, WASD or buttons to move.</p>
+            <GameControls>
+              <p className="mine-control-keys"><kbd aria-label="left arrow">←</kbd> <kbd aria-label="up arrow">↑</kbd> <kbd aria-label="down arrow">↓</kbd> <kbd aria-label="right arrow">→</kbd></p>
+            </GameControls>
             <button type="button" onClick={() => dispatch(startMaze())}>Start adventure</button>
           </section>
         ) : (
@@ -127,7 +130,6 @@ export default function MineMaze() {
                 <button type="button" className="mine-right" aria-label="Move right" onClick={() => dispatch(move("right"))}>▶</button>
               </div>
             )}
-            <p className="mine-hint">Move with the arrow keys, WASD or buttons. Can you beat your time?</p>
           </>
         )}
       </div>
