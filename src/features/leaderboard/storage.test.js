@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { loadRecords, saveRecord, STORAGE_KEY } from "./storage";
+import { bestReefScore, reefScore } from "../reefSwim/scoring";
 
 describe("local leaderboard", () => {
   let data;
@@ -26,12 +27,23 @@ describe("local leaderboard", () => {
     ]);
   });
 
-  it("keeps the fastest timed jigsaw rather than the highest time", () => {
-    const puzzle = { player: "Theo", game: "jigsaw", variant: "12", value: 60 };
-    saveRecord(puzzle);
-    saveRecord({ ...puzzle, value: 90 });
-    saveRecord({ ...puzzle, value: 30 });
-    expect(loadRecords()).toEqual([{ ...puzzle, value: 30 }]);
+  it("rolls up stored difficulty records with multipliers without changing them", () => {
+    const records = [
+      { player: "Dylan", game: "reefSwim", variant: "easy", value: 10 },
+      { player: "Dylan", game: "reefSwim", variant: "medium", value: 6 },
+      { player: "Dylan", game: "reefSwim", variant: "hard", value: 5 },
+      { player: "Theo", game: "reefSwim", variant: "easy", value: 0 },
+      { player: "Dylan", game: "jigsaw", variant: "12", value: 60 },
+    ];
+    data.set(STORAGE_KEY, JSON.stringify(records));
+    expect(bestReefScore(loadRecords(), "Dylan")).toBe(15);
+    expect(bestReefScore(loadRecords(), "Theo")).toBe(0);
+    expect(bestReefScore([], "Dylan")).toBeNull();
+    expect(["easy", "medium", "hard"].map((difficulty) => reefScore(difficulty, 4))).toEqual([4, 8, 12]);
+    saveRecord({ player: "Dylan", game: "reefSwim", variant: "medium", value: 8 });
+    expect(bestReefScore(loadRecords(), "Dylan")).toBe(16);
+    expect(loadRecords()).toContainEqual({ player: "Dylan", game: "jigsaw", variant: "12", value: 60 });
+    expect(loadRecords()).toContainEqual({ player: "Dylan", game: "reefSwim", variant: "hard", value: 5 });
   });
 
   it("does not overwrite unreadable data and surfaces storage failures", () => {
@@ -39,6 +51,8 @@ describe("local leaderboard", () => {
     expect(() => saveRecord({ player: "Dylan", game: "tetris", variant: "standard", value: 4 })).toThrow();
     expect(data.get(STORAGE_KEY)).toBe("not json");
     data.set(STORAGE_KEY, JSON.stringify([{ player: "Dylan", value: -1 }]));
+    expect(() => loadRecords()).toThrow();
+    data.set(STORAGE_KEY, JSON.stringify([{ player: "Dylan", game: "reefSwim", variant: "unknown", value: 1 }]));
     expect(() => loadRecords()).toThrow();
     localStorage.getItem.mockImplementation(() => { throw new Error("blocked"); });
     expect(() => loadRecords()).toThrow("blocked");

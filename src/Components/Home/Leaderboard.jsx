@@ -1,13 +1,11 @@
 import { Link } from "react-router-dom";
-import { formatTime } from "../../features/jigsaw/jigsawUtils";
 import { useLeaderboard } from "../../features/leaderboard/LeaderboardProvider";
 import { PLAYERS } from "../../features/leaderboard/storage";
+import { bestReefScore } from "../../features/reefSwim/scoring";
 import "./Home.css";
 
 const BASE_ROWS = [
-  { game: "reefSwim", variant: "easy", label: "Reef Swim · Easy" },
-  { game: "reefSwim", variant: "medium", label: "Reef Swim · Medium" },
-  { game: "reefSwim", variant: "hard", label: "Reef Swim · Hard" },
+  { game: "reefSwim", variant: "standard", label: "Reef Swim" },
   { game: "tetris", variant: "standard", label: "Tetris" },
   { game: "titanicQuiz", variant: "standard", label: "Titanic Quiz" },
   { game: "whackAMole", variant: "standard", label: "Whack Peter Rabbit" },
@@ -16,14 +14,6 @@ const BASE_ROWS = [
 
 export default function Leaderboard() {
   const { records } = useLeaderboard();
-  const pieceCounts = [...new Set(records.filter((r) => r.game === "jigsaw").map((r) => Number(r.variant)))]
-    .filter(Number.isInteger).sort((a, b) => a - b);
-  const rows = [
-    ...(pieceCounts.length ? pieceCounts.map((count) => ({
-      game: "jigsaw", variant: String(count), label: `Jigsaw · ${count} pieces`,
-    })) : [{ game: "jigsaw", variant: "none", label: "Jigsaw · timed" }]),
-    ...BASE_ROWS,
-  ];
 
   return (
     <main className="leaderboard-page">
@@ -45,19 +35,20 @@ export default function Leaderboard() {
             <table>
               <thead><tr><th scope="col">Game</th>{PLAYERS.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
               <tbody>
-                {rows.map((row) => (
+                {BASE_ROWS.map((row) => (
                   <tr key={`${row.game}-${row.variant}`}>
                     <th scope="row">{row.label}</th>
                     {PLAYERS.map((name) => {
                       const record = records.find((r) => r.player === name && r.game === row.game && r.variant === row.variant);
-                      return <td key={name}>{record ? (row.game === "jigsaw" ? formatTime(record.value) : record.value) : "—"}</td>;
+                      const value = row.game === "reefSwim" ? bestReefScore(records, name) : record?.value;
+                      return <td key={name}>{value ?? "—"}</td>;
                     })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="leaderboard-footnote">Jigsaw: fastest time · Maze: fewest steps</p>
+          <p className="leaderboard-footnote">Reef: Easy ×1 · Medium ×2 · Hard ×3<br />Maze: fewest steps</p>
           <p className="leaderboard-footnote">Scores stay in this browser. Clearing its data removes them.</p>
         </section>
       </div>

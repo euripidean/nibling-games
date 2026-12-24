@@ -56,12 +56,19 @@
   .leaderboard-page { padding: .75rem; }
   .leaderboard { margin-top: 1rem; border-width: 3px; border-radius: 22px; }
   .leaderboard-header { padding: .5rem; }
+  .leaderboard table { table-layout: fixed; }
+  .leaderboard thead th:first-child { width: 50%; }
+  .leaderboard th, .leaderboard td { overflow-wrap: anywhere; }
   .leaderboard th, .leaderboard td { padding: .65rem .45rem; }
 }
 @media (max-width: 360px) {
-  .leaderboard-header { flex-direction: column; gap: 0; padding-bottom: .8rem; }
+  .leaderboard-page { padding: .5rem; }
+  .leaderboard { padding-left: .5rem; padding-right: .5rem; }
+  .leaderboard-header { flex-direction: column; gap: 0; margin-left: -.5rem; margin-right: -.5rem; padding-bottom: .8rem; }
   .leaderboard-star { width: 65px; }
   .leaderboard h1 { font-size: 1.75rem; }
+  .leaderboard thead th:first-child { width: 40%; }
+  .leaderboard th, .leaderboard td { padding: .6rem .25rem; font-size: .9rem; }
 }
 .leaderboard-notice {
   position: fixed; z-index: 20; bottom: 1rem; left: 1rem; right: 1rem;

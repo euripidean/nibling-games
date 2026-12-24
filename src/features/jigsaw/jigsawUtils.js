@@ -89,6 +89,3 @@ export function piecePath(cw, ch, sides) {
     "Z",
   ].join(" ");
 }
-
-export const formatTime = (seconds) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;

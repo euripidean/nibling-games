@@ -8,9 +8,6 @@ export function scoreEvent(game, previous, current) {
   if (game === "reefSwim" && previous.status !== "over" && current.status === "over") {
     return { game, variant: current.difficulty, value: current.score };
   }
-  if (game === "jigsaw" && previous.phase !== "won" && current.phase === "won" && current.mode === "timed") {
-    return { game, variant: String(current.pieces.length), value: current.elapsed };
-  }
   if (game === "whackAMole" && previous.isPlaying && (current.levelComplete || current.gameOver)) {
     return { game, variant: "standard", value: current.score };
   }

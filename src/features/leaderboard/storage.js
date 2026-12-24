@@ -1,4 +1,5 @@
 import { isBetter } from "./results";
+import { REEF_MULTIPLIERS } from "../reefSwim/scoring";
 
 export const STORAGE_KEY = "gamedeck-leaderboard";
 export const PLAYERS = ["Dylan", "Theo"];
@@ -9,7 +10,8 @@ export function loadRecords() {
   const records = JSON.parse(stored);
   if (!Array.isArray(records) || records.some((record) =>
     !record || !PLAYERS.includes(record.player) || typeof record.game !== "string" ||
-    typeof record.variant !== "string" || !Number.isInteger(record.value) || record.value < 0
+    typeof record.variant !== "string" || !Number.isInteger(record.value) || record.value < 0 ||
+    (record.game === "reefSwim" && !Object.hasOwn(REEF_MULTIPLIERS, record.variant))
   )) {
     throw new Error("Invalid leaderboard data");
   }

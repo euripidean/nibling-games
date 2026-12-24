@@ -1,0 +1,65 @@
+.welcome {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: clamp(1rem, 4vw, 3rem);
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 30%, #53658f, #252d54 75%);
+  color: #fffaf0;
+}
+.welcome-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.welcome-snow span {
+  position: absolute;
+  top: -12px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  opacity: .7;
+  animation: welcome-snowfall linear infinite;
+}
+.welcome-snow span:nth-child(3n) { width: 4px; height: 4px; opacity: .5; }
+.welcome-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100%, 950px);
+  padding: clamp(2rem, 5vw, 4rem);
+  border: 2px solid #f3d9a080;
+  border-radius: 32px;
+  background: #303963e8;
+  box-shadow: 0 18px 60px #151c3d66;
+}
+.welcome-copy { position: relative; z-index: 1; flex: 1 1 390px; }
+.welcome-greeting { margin: 0 0 1rem; color: #ffd98d; font-size: clamp(1.15rem, 2.5vw, 1.6rem); font-weight: bold; }
+.welcome h1 { margin: 0; font-size: clamp(2.6rem, 5.5vw, 4.5rem); line-height: 1.04; letter-spacing: -.05em; }
+.welcome h1 span { color: #ffd98d; }
+.welcome-love { margin: 1.3rem 0 2rem; color: #e7eaf6; font-size: 1.15rem; }
+.welcome-love span { color: #f3a5a2; }
+.welcome-button { padding: .9rem 1.4rem; border-radius: 14px; background: #ffce89; color: #303963; box-shadow: 0 5px 0 #c98959; font-size: 1.1rem; }
+.welcome-button span { display: inline-block; margin-left: .5rem; }
+.welcome-button:focus-visible { outline: 3px solid #fffaf0; outline-offset: 4px; }
+.welcome-scene { display: block; flex: 0 1 360px; width: min(42%, 360px); height: auto; overflow: visible; }
+.welcome-tree-star { transform-origin: 180px 30px; animation: welcome-twinkle 2.5s ease-in-out infinite; }
+.welcome-sparkle { transform-origin: 180px 100px; animation: welcome-twinkle 3s ease-in-out infinite alternate; }
+.welcome-gift { transform-origin: 82px 277px; animation: welcome-gift-wiggle 4s ease-in-out infinite; }
+.welcome-gift-right { transform-origin: 270px 277px; animation-delay: -2s; }
+@keyframes welcome-snowfall { to { transform: translateY(calc(100vh + 24px)); } }
+@keyframes welcome-twinkle { 50% { opacity: .65; transform: scale(.9); } }
+@keyframes welcome-gift-wiggle { 0%, 85%, 100% { transform: rotate(0); } 90% { transform: rotate(-4deg); } 95% { transform: rotate(4deg); } }
+@media (max-width: 650px) {
+  .welcome-card { flex-direction: column-reverse; gap: .25rem; padding: 1.5rem; text-align: center; }
+  .welcome-copy { flex: auto; }
+  .welcome-scene { flex: auto; width: min(65%, 230px); }
+  .welcome-greeting { margin-bottom: .5rem; }
+  .welcome h1 { font-size: clamp(2.2rem, 10vw, 3rem); }
+  .welcome-love { margin: .8rem 0 1.25rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .welcome-snow span, .welcome-tree-star, .welcome-sparkle, .welcome-gift { animation: none; }
+  .welcome-snow span { top: 15%; }
+  .welcome-snow span:nth-child(even) { top: 65%; }
+}

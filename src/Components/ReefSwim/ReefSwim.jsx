@@ -17,6 +17,7 @@ import {
   SWIMMER_X,
   tick,
 } from "../../features/reefSwim/reefSwimSlice";
+import { REEF_MULTIPLIERS, reefScore } from "../../features/reefSwim/scoring";
 import { playSong, stopSong } from "./seahorseSong";
 import "./ReefSwim.css";
 
@@ -276,7 +277,7 @@ export default function ReefSwim() {
       <div className="rs-top">
         <Link to="/">← All games</Link>
         <div>
-          {difficulty[0].toUpperCase() + difficulty.slice(1)} · Score <strong>{score}</strong> · Best <strong>{best}</strong>
+          {difficulty[0].toUpperCase() + difficulty.slice(1)} · Coral <strong>{score}</strong> · Level best <strong>{best}</strong>
         </div>
       </div>
 
@@ -367,7 +368,7 @@ export default function ReefSwim() {
                     aria-pressed={difficulty === level}
                     onClick={() => dispatch(selectDifficulty(level))}
                   >
-                    {level[0].toUpperCase() + level.slice(1)}
+                    {level[0].toUpperCase() + level.slice(1)} ×{REEF_MULTIPLIERS[level]}
                   </button>
                 ))}
               </div>
@@ -378,6 +379,7 @@ export default function ReefSwim() {
               {difficulty === "medium" && "A little faster, with wider gaps and fewer jellyfish."}
               {difficulty === "hard" && "The original challenge!"}
             </p>
+            <p>Leaderboard points: coral passed × level multiplier.</p>
             <p>Tap, click or press space to swim up. Squeeze through the coral!</p>
           </div>
         )}
@@ -385,6 +387,7 @@ export default function ReefSwim() {
           <div className="rs-overlay">
             <h2>Splash! 🌊</h2>
             <p>You swam past {score} coral{score === 1 ? "" : "s"}.</p>
+            <p>Leaderboard: {score} × {REEF_MULTIPLIERS[difficulty]} = {reefScore(difficulty, score)} points</p>
             <button
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => dispatch(restart())}

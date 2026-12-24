@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import reducer, { backToSetup, movePiece, start, tick } from "./jigsawSlice";
+import reducer, { backToSetup, movePiece, start } from "./jigsawSlice";
 import { createPuzzle, gridFor, piecePath, sidesOf } from "./jigsawUtils";
 
 const seeded = () => {
@@ -8,8 +8,8 @@ const seeded = () => {
 };
 
 const image = { src: "data:,", width: 1200, height: 800 };
-const begin = (mode = "untimed", target = 12) =>
-  reducer(undefined, start({ image, target, mode }));
+const begin = (target = 12) =>
+  reducer(undefined, start({ image, target }));
 const homeOf = (s, p) => ({ x: p.col * s.cw, y: p.row * s.ch });
 
 describe("gridFor", () => {
@@ -97,38 +97,12 @@ describe("playing", () => {
   });
 });
 
-describe("timer and best times", () => {
-  const solve = (s) => {
-    for (const p of s.pieces) s = reducer(s, movePiece({ id: p.id, ...homeOf(s, p) }));
-    return s;
-  };
-
-  it("only counts time while playing", () => {
-    let s = begin();
-    s = reducer(reducer(s, tick()), tick());
-    expect(s.elapsed).toBe(2);
-    expect(reducer(reducer(s, backToSetup()), tick()).elapsed).toBe(0);
-  });
-
-  it("records a best time for timed games only, and only when it's faster", () => {
-    let s = begin("timed");
-    s = reducer(s, tick());
-    s = solve(s);
-    expect(s.best["12"]).toBe(1);
-    expect(s.newBest).toBe(true);
-
-    let slower = reducer({ ...begin("timed"), best: s.best }, tick());
-    slower = reducer(reducer(slower, tick()), tick());
-    slower = solve(slower);
-    expect(slower.best["12"]).toBe(1);
-    expect(slower.newBest).toBe(false);
-
-    expect(solve(begin("untimed")).best["12"]).toBeUndefined();
-  });
-
-  it("keeps best times when going back to setup", () => {
-    const s = reducer({ ...begin(), best: { 12: 30 } }, backToSetup());
-    expect(s.phase).toBe("setup");
-    expect(s.best).toEqual({ 12: 30 });
+describe("relaxed puzzles", () => {
+  it("does not start a timer even if an old caller supplies timed mode", () => {
+    const s = reducer(undefined, start({ image, target: 12, mode: "timed" }));
+    expect(s.phase).toBe("playing");
+    expect(s).not.toHaveProperty("mode");
+    expect(s).not.toHaveProperty("elapsed");
+    expect(reducer(s, backToSetup())).toMatchObject({ phase: "setup", pieces: [] });
   });
 });

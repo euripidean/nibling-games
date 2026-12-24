@@ -22,7 +22,7 @@ export const GAMES = [
     path: "/jigsaw",
     art: "jigsaw",
     title: "Jigsaw",
-    blurb: "Turn any picture into a puzzle, timed or relaxed",
+    blurb: "Turn any picture into a relaxing puzzle",
   },
   {
     path: "/whack-a-mole",

@@ -12,10 +12,9 @@ describe("leaderboard results", () => {
       .toEqual({ game: "titanicQuiz", variant: "standard", value: 8 });
   });
 
-  it("records timed jigsaws by actual piece count, but not relaxed puzzles", () => {
+  it("does not record jigsaw completions", () => {
     const won = { phase: "won", mode: "timed", pieces: Array(12).fill({}), elapsed: 85 };
-    expect(scoreEvent("jigsaw", { phase: "playing" }, won))
-      .toEqual({ game: "jigsaw", variant: "12", value: 85 });
+    expect(scoreEvent("jigsaw", { phase: "playing" }, won)).toBeNull();
     expect(scoreEvent("jigsaw", { phase: "playing" }, { ...won, mode: "untimed" })).toBeNull();
   });
 

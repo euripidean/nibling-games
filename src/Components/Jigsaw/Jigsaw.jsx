@@ -5,13 +5,10 @@ import { loadImage } from "../../features/jigsaw/loadImage";
 import {
   backToSetup,
   movePiece,
-  saveBest,
   selectJigsaw,
   start,
-  tick,
 } from "../../features/jigsaw/jigsawSlice";
 import {
-  formatTime,
   PIECE_OPTIONS,
   piecePath,
   sidesOf,
@@ -24,12 +21,11 @@ const BASE = import.meta.env.BASE_URL;
 
 function Setup() {
   const dispatch = useDispatch();
-  const { best, target: lastTarget, mode: lastMode } = useSelector(selectJigsaw);
+  const { target: lastTarget } = useSelector(selectJigsaw);
   const [samples, setSamples] = useState([]);
   const [image, setImage] = useState(null); // { src, width, height, name }
   const [error, setError] = useState("");
   const [target, setTarget] = useState(lastTarget);
-  const [mode, setMode] = useState(lastMode);
 
   const choose = async (source, name) => {
     setError("");
@@ -90,23 +86,10 @@ function Setup() {
         ))}
       </div>
 
-      <h2>3. Timed or relaxed?</h2>
-      <div className="jg-choices">
-        <button className={mode === "untimed" ? "active" : ""} onClick={() => setMode("untimed")}>
-          😌 Relaxed
-        </button>
-        <button className={mode === "timed" ? "active" : ""} onClick={() => setMode("timed")}>
-          ⏱️ Timed
-        </button>
-      </div>
-      {mode === "timed" && best[target] !== undefined && (
-        <p className="jg-note">Your best for about {target} pieces: {formatTime(best[target])}</p>
-      )}
-
       <button
         className="jg-go"
         disabled={!image}
-        onClick={() => dispatch(start({ image, target, mode }))}
+        onClick={() => dispatch(start({ image, target }))}
       >
         Start puzzle!
       </button>
@@ -117,16 +100,10 @@ function Setup() {
 function Play() {
   const dispatch = useDispatch();
   const game = useSelector(selectJigsaw);
-  const { phase, mode, image, pieces, rows, cols, bw, bh, cw, ch, pad, elapsed, best, newBest } = game;
+  const { phase, image, pieces, rows, cols, bw, bh, cw, ch, pad } = game;
   const svgRef = useRef(null);
   const [drag, setDrag] = useState(null); // { id, dx, dy, x, y } while a piece is held
   const [peek, setPeek] = useState(false);
-
-  useEffect(() => {
-    if (phase !== "playing" || mode !== "timed") return undefined;
-    const id = setInterval(() => dispatch(tick()), 1000);
-    return () => clearInterval(id);
-  }, [phase, mode, dispatch]);
 
   const toBoard = (e) => {
     const svg = svgRef.current;
@@ -177,7 +154,6 @@ function Play() {
         <span>
           🧩 {placedCount} / {pieces.length}
         </span>
-        {mode === "timed" && <span>⏱️ {formatTime(elapsed)}</span>}
         <button className="secondary" onMouseDown={() => setPeek(true)} onMouseUp={() => setPeek(false)}
           onMouseLeave={() => setPeek(false)} onTouchStart={() => setPeek(true)} onTouchEnd={() => setPeek(false)}>
           👁 Hold to peek
@@ -249,14 +225,8 @@ function Play() {
       {phase === "won" && (
         <div className="jg-win">
           <h2>🎉 Puzzle complete!</h2>
-          {mode === "timed" && (
-            <p>
-              Time: <strong>{formatTime(elapsed)}</strong>
-              {newBest ? " — a new best! 🏆" : best[pieces.length] !== undefined ? ` (best ${formatTime(best[pieces.length])})` : ""}
-            </p>
-          )}
           <div className="jg-choices">
-            <button onClick={() => dispatch(start({ image, target: game.target, mode }))}>
+            <button onClick={() => dispatch(start({ image, target: game.target }))}>
               Same picture again
             </button>
             <button className="secondary" onClick={() => dispatch(backToSetup())}>
@@ -270,9 +240,7 @@ function Play() {
 }
 
 export default function Jigsaw() {
-  const { phase, best } = useSelector(selectJigsaw);
-
-  useEffect(() => saveBest(best), [best]);
+  const { phase } = useSelector(selectJigsaw);
 
   return (
     <div className="jg">
