@@ -1,10 +1,25 @@
-import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import { useDispatch, useSelector, useStore } from "react-redux";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
+import GameResult from "../GameResult/GameResult";
 import { answer, next, restart, selectQuiz } from "../../features/titanicQuiz/titanicQuizSlice";
 import TitanicScene from "../Titanic/TitanicScene";
 import TitanicShip from "../Titanic/TitanicShip";
 import { outcomeFor } from "../../features/titanicQuiz/outcome";
+import { playCorrect, playGem, playWin, playWrong } from "../../utils/sounds";
 import "./TitanicQuiz.css";
+
+export function dispatchQuizWithSounds(store, action) {
+  const previous = selectQuiz(store.getState());
+  store.dispatch(action);
+  const current = selectQuiz(store.getState());
+  if (previous.selected === null && current.selected !== null) {
+    if (current.score > previous.score) playCorrect();
+    else playWrong();
+  } else if (!previous.finished && current.finished) {
+    if (current.score === current.questions.length) playWin();
+    else playGem();
+  }
+}
 
 const rankFor = (score, total) => {
   const pct = score / total;
@@ -92,81 +107,89 @@ const NewYork = () => (
 
 export default function TitanicQuiz() {
   const dispatch = useDispatch();
+  const store = useStore();
   const { questions, current, selected, score, finished } = useSelector(selectQuiz);
   const q = questions[current];
   const answered = selected !== null;
   const ending = finished ? outcomeFor(score, questions.length) : null;
+  const voyage = (
+    <div className={`tq-voyage${ending ? ` end-${ending}` : ""}`} aria-hidden="true">
+      <TitanicShip
+        className="tq-voyage-ship"
+        smoke={ending !== "sink"}
+        style={{ left: `${(ending === "liberty" ? 0.55 * 100 : (finished ? questions.length : current) / questions.length * 80)}%` }}
+      />
+      <div className="tq-voyage-sea" />
+      {ending === "liberty" ? <NewYork /> : <Iceberg />}
+      {ending === "melt" && <div className="tq-puddle" />}
+      {ending === "liberty" && <Fireworks />}
+    </div>
+  );
 
   return (
     <div className="tq">
       <TitanicScene sailing={false} />
+      <div className="tq-top">
+        <AllGamesLink />
+        <button className="secondary" onClick={() => dispatch(restart())}>
+          Restart
+        </button>
+      </div>
       <div className="tq-wrap">
-        <div className="tq-top">
-          <Link to="/">← All games</Link>
-          <button className="secondary" onClick={() => dispatch(restart())}>
-            Restart
-          </button>
-        </div>
         <h1>RMS Titanic Quiz</h1>
-        <div className={`tq-voyage${ending ? ` end-${ending}` : ""}`} aria-hidden="true">
-          <TitanicShip
-            className="tq-voyage-ship"
-            smoke={ending !== "sink"}
-            style={{ left: `${(ending === "liberty" ? 0.55 * 100 : (finished ? questions.length : current) / questions.length * 80)}%` }}
-          />
-          <div className="tq-voyage-sea" />
-          {ending === "liberty" ? <NewYork /> : <Iceberg />}
-          {ending === "melt" && <div className="tq-puddle" />}
-          {ending === "liberty" && <Fireworks />}
-        </div>
-
         {finished ? (
-          <div className="tq-panel tq-result">
-            <h2>
-              You scored {score} / {questions.length}
-            </h2>
-            <p className="tq-rank">{rankFor(score, questions.length)}</p>
-            <button onClick={() => dispatch(restart())}>Play again</button>
-          </div>
-        ) : (
-          <div className="tq-panel">
-            <div className="tq-progress">
-              Question {current + 1} of {questions.length} · Score {score}
-            </div>
-            <h2>{q.text}</h2>
-            <div className="tq-options">
-              {q.options.map((opt, i) => {
-                let state = "";
-                if (answered && i === q.correct) state = " correct";
-                else if (answered && i === selected) state = " wrong";
-                return (
-                  <button
-                    key={opt}
-                    className={`tq-option${state}`}
-                    disabled={answered}
-                    onClick={() => dispatch(answer(i))}
-                  >
-                    {opt}
-                  </button>
-                );
-              })}
-            </div>
-            {answered && (
-              <div className="tq-fact">
-                <strong className={selected === q.correct ? "tq-yes" : "tq-no"}>
-                  {selected === q.correct ? "Correct!" : "Not quite!"}
-                </strong>{" "}
-                <span>
-                  <em>From the captain's log:</em> {q.fact}
-                </span>
-                <div>
-                  <button onClick={() => dispatch(next())}>
-                    {current + 1 === questions.length ? "See my score" : "Next question →"}
-                  </button>
-                </div>
+          <GameResult label="Quiz complete">
+            <div className="tq-finish">
+              {voyage}
+              <div className="tq-panel tq-result">
+                <h2>You scored {score} / {questions.length}</h2>
+                <p className="tq-rank">{rankFor(score, questions.length)}</p>
+                <button onClick={() => dispatch(restart())}>Play again</button>
               </div>
-            )}
-          </div>
+            </div>
+          </GameResult>
+        ) : (
+          <>
+            {voyage}
+            <div className="tq-panel">
+              <div className="tq-progress">
+                Question {current + 1} of {questions.length} · Score {score}
+              </div>
+              <h2>{q.text}</h2>
+              <div className="tq-options">
+                {q.options.map((opt, i) => {
+                  let state = "";
+                  if (answered && i === q.correct) state = " correct";
+                  else if (answered && i === selected) state = " wrong";
+                  return (
+                    <button
+                      key={opt}
+                      className={`tq-option${state}`}
+                      disabled={answered}
+                      onClick={() => dispatchQuizWithSounds(store, answer(i))}
+                    >
+                      {opt}
+                    </button>
+                  );
+                })}
+              </div>
+              {answered && (
+                <div className="tq-fact">
+                  <strong className={selected === q.correct ? "tq-yes" : "tq-no"}>
+                    {selected === q.correct ? "Correct!" : "Not quite!"}
+                  </strong>{" "}
+                  <span>
+                    <em>From the captain's log:</em> {q.fact}
+                  </span>
+                  <div>
+                    <button onClick={() => dispatchQuizWithSounds(store, next())}>
+                      {current + 1 === questions.length ? "See my score" : "Next question →"}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>

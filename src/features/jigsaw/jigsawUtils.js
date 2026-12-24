@@ -6,6 +6,17 @@ export const SNAP = 0.3; // snap when within 30% of a piece's size of its home
 export const snapsHome = (piece, x, y, cw, ch) =>
   Math.hypot(x - piece.col * cw, y - piece.row * ch) <= SNAP * Math.min(cw, ch);
 
+export function dropFeedback(game, piece, x, y) {
+  const { bw, bh, cw, ch, pieces } = game;
+  if (snapsHome(piece, x, y, cw, ch)) {
+    return pieces.every((other) => other.placed || other.id === piece.id) ? "win" : "correct";
+  }
+  const moved = Math.hypot(x - piece.x, y - piece.y) > 4;
+  const centerX = x + cw / 2;
+  const centerY = y + ch / 2;
+  return moved && centerX >= 0 && centerX < bw && centerY >= 0 && centerY < bh ? "wrong" : null;
+}
+
 // Picks rows x cols so pieces are roughly square and the total is close to `target`.
 export function gridFor(target, aspect) {
   const cols = Math.max(2, Math.round(Math.sqrt(target * aspect)));
@@ -89,6 +100,3 @@ export function piecePath(cw, ch, sides) {
     "Z",
   ].join(" ");
 }
-
-export const formatTime = (seconds) =>
-  `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;

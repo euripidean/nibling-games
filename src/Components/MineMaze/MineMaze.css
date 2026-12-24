@@ -1,0 +1,87 @@
+.mine {
+  min-height: 100vh;
+  padding: 1rem;
+  background: #18272c;
+  color: #f9f0d7;
+}
+.mine-wrap { max-width: 720px; margin: 0 auto; }
+.mine-ready { display: flex; flex-direction: column; min-height: 100dvh; }
+.mine-ready .mine-wrap { display: flex; flex: 1; flex-direction: column; width: 100%; }
+.mine-ready .mine-intro { margin-bottom: 1rem; }
+.mine-ready .game-controls { margin-top: auto; }
+.mine-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; }
+.mine-top a { color: #d7edce; font-weight: bold; }
+.mine button { background: #e5b34e; color: #2e281b; border: 2px solid #f7d27a; border-radius: 6px; box-shadow: 0 4px 0 #805f2b; }
+.mine button:focus-visible, .mine a:focus-visible { outline: 3px solid #8cf5db; outline-offset: 3px; }
+.mine button:active { transform: translateY(3px); box-shadow: 0 1px 0 #805f2b; }
+.mine-heading { text-align: center; margin: 2rem 0 1.25rem; }
+.mine-heading h1 { margin: .4rem 0; color: #ffda7c; font-size: clamp(2.2rem, 6vw, 3.4rem); letter-spacing: -.04em; }
+.mine-heading p { margin: 0; color: #d5e0d1; line-height: 1.5; }
+.mine-intro {
+  padding: clamp(1.5rem, 5vw, 3rem);
+  border: 4px solid #50685c;
+  border-radius: 12px;
+  background: #293d39;
+  text-align: center;
+}
+.mine-intro h2 { margin: 1rem 0 .4rem; font-size: 1.8rem; }
+.mine-intro p { max-width: 32rem; margin: 0 auto 1.5rem; color: #d5e0d1; line-height: 1.5; }
+.mine-intro-art { display: flex; align-items: center; justify-content: center; gap: 1.5rem; }
+.mine-intro-art .mine-icon { width: 68px; height: 68px; }
+.mine-difficulties { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: .75rem 0 1rem; }
+.mine-difficulties button[aria-pressed="true"] {
+  background: #8cf5db;
+  color: #173b36;
+  border-color: #4caa9b;
+  box-shadow: inset 0 0 0 1px #4caa9b, 0 4px 0 #397c70;
+}
+.mine .game-controls kbd { min-width: 1.55em; padding-inline: .2em; }
+.mine-control-keys { white-space: nowrap; }
+.mine-stats { display: flex; justify-content: space-between; gap: .5rem; margin: 0 auto .65rem; max-width: 560px; color: #d3e2d2; font-size: clamp(.85rem, 2.8vw, 1rem); }
+.mine-stats strong { color: #ffda7c; }
+.mine-board {
+  display: grid;
+  grid-template-columns: repeat(var(--maze-size), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--maze-size), minmax(0, 1fr));
+  width: min(100%, 560px);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border: 5px solid #52675d;
+  background: #35473f;
+  box-shadow: 0 8px 0 #0f1919, 0 12px 30px #0005;
+}
+.mine-tile { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; }
+.mine-tile > * { grid-area: 1 / 1; }
+.mine-wall {
+  border: 2px solid #3c4c43;
+  background: linear-gradient(135deg, #718477 0 18%, #617467 18% 70%, #52665a 70%);
+  box-shadow: inset 2px 2px #89998b, inset -2px -2px #45574e;
+}
+.mine-wall:nth-child(5n) { background: linear-gradient(135deg, #718477 0 20%, #5f796b 20% 65%, #536960 65%); }
+.mine-floor { background: #44392c; box-shadow: inset 0 0 0 1px #504334; }
+.mine-floor:nth-child(3n) { background: #4a3e30; }
+.mine-icon { display: block; width: 90%; height: 90%; image-rendering: pixelated; }
+.mine-gem { filter: drop-shadow(0 0 5px #49e5d4); }
+.mine-message { min-height: 2.8rem; margin: 1.2rem auto .3rem; text-align: center; font-weight: bold; color: #a7f1dc; }
+.mine-controls {
+  display: grid;
+  grid-template: repeat(2, 54px) / repeat(3, 64px);
+  justify-content: center;
+  gap: .5rem;
+  margin: 0 auto;
+}
+.mine-controls button { padding: .5rem; font-size: 1.25rem; touch-action: manipulation; }
+.mine-up { grid-area: 1 / 2; }
+.mine-left { grid-area: 2 / 1; }
+.mine-down { grid-area: 2 / 2; }
+.mine-right { grid-area: 2 / 3; }
+.mine-finish { display: flex; flex-wrap: wrap; justify-content: center; gap: .75rem; }
+.mine-result { padding: 1.5rem; border: 4px solid #50685c; border-radius: 12px; background: #293d39; }
+.mine-result h2 { margin: 0; color: #ffda7c; }
+@media (max-width: 400px) {
+  .mine-top .mine-new { padding: .55rem .7rem; }
+  .mine-heading { margin: 1.4rem 0 1rem; }
+  .mine-board { border-width: 3px; }
+  .mine-wall { border-width: 1px; }
+}
+@media (max-height: 450px) { .mine-result { padding: .75rem; } }

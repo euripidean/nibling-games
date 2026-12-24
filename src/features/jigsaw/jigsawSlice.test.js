@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import reducer, { backToSetup, movePiece, start, tick } from "./jigsawSlice";
-import { createPuzzle, gridFor, piecePath, sidesOf } from "./jigsawUtils";
+import { readFileSync, statSync } from "node:fs";
+import reducer, { backToSetup, movePiece, start, useHint } from "./jigsawSlice";
+import { createPuzzle, dropFeedback, gridFor, piecePath, sidesOf } from "./jigsawUtils";
 
 const seeded = () => {
   let s = 11;
@@ -8,9 +9,25 @@ const seeded = () => {
 };
 
 const image = { src: "data:,", width: 1200, height: 800 };
-const begin = (mode = "untimed", target = 12) =>
-  reducer(undefined, start({ image, target, mode }));
+const begin = (target = 12) =>
+  reducer(undefined, start({ image, target }));
 const homeOf = (s, p) => ({ x: p.col * s.cw, y: p.row * s.ch });
+
+describe("starter pictures", () => {
+  it("lists unique, available image files", () => {
+    const directory = new URL("../../../public/puzzles/", import.meta.url);
+    const samples = JSON.parse(readFileSync(new URL("index.json", directory), "utf8"));
+    expect(samples.length).toBeGreaterThan(0);
+    expect(new Set(samples.map((sample) => sample.file)).size).toBe(samples.length);
+    for (const sample of samples) {
+      expect(sample.name).toBeTruthy();
+      expect(["created", "downloaded"]).toContain(sample.group ?? "created");
+      expect(statSync(new URL(sample.file, directory)).isFile()).toBe(true);
+    }
+    expect(samples.find((sample) => sample.file === "minecraft.webp").group).toBe("downloaded");
+    expect(samples.find((sample) => sample.file === "dinosaurs.svg").group ?? "created").toBe("created");
+  });
+});
 
 describe("gridFor", () => {
   it("makes roughly square pieces that match the requested count", () => {
@@ -95,40 +112,62 @@ describe("playing", () => {
     for (const p of s.pieces) s = reducer(s, movePiece({ id: p.id, ...homeOf(s, p) }));
     expect(s.phase).toBe("won");
   });
+
+  it("only treats a moved piece as a wrong placement when its centre is on the picture", () => {
+    const piece = { id: 0, row: 1, col: 1, x: -200, y: 200, placed: false };
+    const game = { bw: 1000, bh: 600, cw: 100, ch: 100, pieces: [piece, { id: 1, placed: false }] };
+
+    expect(dropFeedback(game, piece, -60, 200)).toBeNull();
+    expect(dropFeedback(game, piece, -200, 201)).toBeNull();
+    expect(dropFeedback(game, piece, -50, 200)).toBe("wrong");
+    expect(dropFeedback(game, piece, 100, 100)).toBe("correct");
+    expect(dropFeedback({ ...game, pieces: [piece] }, piece, 100, 100)).toBe("win");
+  });
 });
 
-describe("timer and best times", () => {
-  const solve = (s) => {
-    for (const p of s.pieces) s = reducer(s, movePiece({ id: p.id, ...homeOf(s, p) }));
-    return s;
-  };
-
-  it("only counts time while playing", () => {
-    let s = begin();
-    s = reducer(reducer(s, tick()), tick());
-    expect(s.elapsed).toBe(2);
-    expect(reducer(reducer(s, backToSetup()), tick()).elapsed).toBe(0);
+describe("jigsaw hints", () => {
+  it("offers three hints only for the selected sizes of 24 and above", () => {
+    for (const size of [6, 12]) expect(begin(size).hintsRemaining).toBe(0);
+    for (const size of [24, 48, 96]) expect(begin(size).hintsRemaining).toBe(3);
+    expect(reducer(begin(12), useHint()).hintedPieceId).toBeNull();
   });
 
-  it("records a best time for timed games only, and only when it's faster", () => {
-    let s = begin("timed");
-    s = reducer(s, tick());
-    s = solve(s);
-    expect(s.best["12"]).toBe(1);
-    expect(s.newBest).toBe(true);
-
-    let slower = reducer({ ...begin("timed"), best: s.best }, tick());
-    slower = reducer(reducer(slower, tick()), tick());
-    slower = solve(slower);
-    expect(slower.best["12"]).toBe(1);
-    expect(slower.newBest).toBe(false);
-
-    expect(solve(begin("untimed")).best["12"]).toBeUndefined();
+  it("highlights a loose piece, clears it when placed, and stops after three hints", () => {
+    let state = reducer(begin(24), useHint());
+    const first = state.pieces.find((piece) => piece.id === state.hintedPieceId);
+    expect(first.placed).toBe(false);
+    expect(state.hintsRemaining).toBe(2);
+    state = reducer(state, movePiece({ id: first.id, x: -200, y: -200 }));
+    expect(state.hintedPieceId).toBe(first.id);
+    state = reducer(state, movePiece({ id: first.id, ...homeOf(state, first) }));
+    expect(state.hintedPieceId).toBeNull();
+    state = reducer(state, useHint());
+    expect(state.hintedPieceId).not.toBe(first.id);
+    const second = state.hintedPieceId;
+    state = reducer(state, useHint());
+    expect(state.hintedPieceId).not.toBe(second);
+    expect(state.hintsRemaining).toBe(0);
+    expect(reducer(state, useHint())).toEqual(state);
+    expect(reducer(state, start({ image, target: 24 }))).toMatchObject({ hintsRemaining: 3, hintedPieceId: null });
   });
 
-  it("keeps best times when going back to setup", () => {
-    const s = reducer({ ...begin(), best: { 12: 30 } }, backToSetup());
-    expect(s.phase).toBe("setup");
-    expect(s.best).toEqual({ 12: 30 });
+  it("does not waste a hint when the last loose piece is already highlighted", () => {
+    let state = begin(24);
+    for (const piece of state.pieces.slice(1)) {
+      state = reducer(state, movePiece({ id: piece.id, ...homeOf(state, piece) }));
+    }
+    state = reducer(state, useHint());
+    expect(state.hintsRemaining).toBe(2);
+    expect(reducer(state, useHint())).toEqual(state);
+  });
+});
+
+describe("relaxed puzzles", () => {
+  it("does not start a timer even if an old caller supplies timed mode", () => {
+    const s = reducer(undefined, start({ image, target: 12, mode: "timed" }));
+    expect(s.phase).toBe("playing");
+    expect(s).not.toHaveProperty("mode");
+    expect(s).not.toHaveProperty("elapsed");
+    expect(reducer(s, backToSetup())).toMatchObject({ phase: "setup", pieces: [] });
   });
 });

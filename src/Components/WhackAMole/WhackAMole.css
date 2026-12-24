@@ -2,11 +2,11 @@
   position: relative;
   isolation: isolate;
   min-height: 100vh;
-  padding: 1.25rem 1rem 2rem;
+  padding: 1rem 1rem 2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   overflow: hidden;
   color: #284b30;
   background: #79c96a;
@@ -36,31 +36,44 @@
 .whack-game h1,
 .whack-game h2 { color: #315d36; }
 .whack-game .start-screen h1 { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+.whack-ready { justify-content: flex-start; min-height: 100dvh; }
+.whack-ready .start-screen { margin: auto 0; }
+.whack-game .level-complete-screen,
+.whack-game .game-over-screen { margin: auto 0; }
+.whack-game > .game-controls { width: min(100%, 520px); }
 .whack-game .subtitle { font-size: 1.1rem; }
-.whack-game .instructions {
-  margin: 1.25rem 0;
-  padding: .5rem 1.25rem;
-  border-radius: 16px;
-  background: #e8f4d8;
-  text-align: left;
-}
-.whack-game .instructions h3 { margin-bottom: .4rem; }
-.whack-game .instructions ul { padding-left: 1.3rem; line-height: 1.6; }
 .whack-game .btn {
   background: #b36136;
   box-shadow: 0 4px 0 #824426;
   padding: .8rem 1.6rem;
 }
+.whack-difficulties { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; }
+.whack-difficulties button[aria-pressed="true"] {
+  background: #f2d695;
+  color: #315d36;
+  box-shadow: inset 0 0 0 3px #a97640, 0 4px 0 #824426;
+}
+.garden-legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: .5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: clamp(.75rem, 2.4vw, .95rem);
+}
+.garden-legend li { display: flex; flex-direction: column; align-items: center; gap: .2rem; }
+.garden-legend svg { width: 44px; height: 44px; }
 .whack-game .btn:focus-visible,
-.whack-game .mole:focus-visible,
-.whack-home:focus-visible { outline: 4px solid #fff3a4; outline-offset: 3px; }
-.whack-home {
-  align-self: center;
-  width: min(100%, 520px);
+.whack-game .garden-target:focus-visible,
+.whack-game .all-games-link:focus-visible { outline: 4px solid #fff3a4; outline-offset: 3px; }
+.whack-game .all-games-link {
+  align-self: flex-start;
   margin-bottom: .5rem;
   color: #214728;
-  font-weight: bold;
 }
+.whack-game .game-result > .all-games-link { color: #fff; margin: 0; }
+.whack-game .game-over-screen button + button { margin: .5rem; }
 .whack-game .game-header {
   width: min(100%, 520px);
   display: flex;
@@ -84,7 +97,6 @@
   gap: clamp(.25rem, 2vw, .75rem);
   width: min(100%, 520px);
   margin: 1.25rem 0 .5rem;
-  cursor: url("./spade-cursor.svg") 14 86, pointer;
   touch-action: manipulation;
 }
 .whack-game .grid-hole {
@@ -99,7 +111,7 @@
   overflow: visible;
   pointer-events: none;
 }
-.whack-game .mole {
+.whack-game .garden-target {
   position: absolute;
   left: 50%;
   top: 43%;
@@ -109,11 +121,12 @@
   transform: translate(-50%, -50%);
   border: 0;
   background: none;
-  cursor: url("./spade-cursor.svg") 14 86, pointer;
+  cursor: pointer;
   animation: whack-pop .2s ease-out;
 }
-.whack-game .mole svg { display: block; width: 100%; height: 100%; }
-.whack-game .mole:hover { filter: brightness(1.08); }
+.whack-game .garden-target svg { display: block; width: 100%; height: 100%; }
+.whack-game .golden-corn svg { filter: drop-shadow(0 0 8px #fff086); }
+.whack-game .garden-target:hover { filter: brightness(1.08); }
 .whack-game .game-info {
   margin-top: .5rem;
   padding: .3rem .9rem;
@@ -128,5 +141,11 @@
   to { transform: translate(-50%, -50%) scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .whack-game .mole { animation: none; }
+  .whack-game .garden-target { animation: none; }
+}
+@media (max-height: 450px) {
+  .whack-game .level-complete-screen,
+  .whack-game .game-over-screen { padding: .75rem; }
+  .whack-game .level-complete-screen h2,
+  .whack-game .game-over-screen h2 { margin: 0; }
 }

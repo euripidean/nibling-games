@@ -1,0 +1,7 @@
+.all-games-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: bold;
+}
+.all-games-link:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }

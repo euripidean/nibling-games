@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link } from "react-router-dom";
+import AllGamesLink from "../AllGamesLink/AllGamesLink";
+import GameResult from "../GameResult/GameResult";
 import {
   moveDown,
   moveLeft,
@@ -96,11 +97,12 @@ export default function Tetris() {
         ArrowUp: rotate,
       };
       if (e.key === " ") {
+        if (gameOver || e.target.closest?.("button, a")) return;
         e.preventDefault();
-        if (!gameOver) dispatch(isRunning ? pause() : resume());
-      } else if (actions[e.key]) {
+        dispatch(isRunning ? pause() : resume());
+      } else if (actions[e.key] && active) {
         e.preventDefault();
-        if (active) dispatch(actions[e.key]());
+        dispatch(actions[e.key]());
       }
     };
     window.addEventListener("keydown", onKey);
@@ -118,7 +120,7 @@ export default function Tetris() {
     <div className={`tt ${theme.className ?? ""}`} style={style}>
       {theme.scene && <TitanicScene sailing={false} />}
       <div className="tt-topbar">
-        <Link to="/">← All games</Link>
+        <AllGamesLink />
         <div className="tt-themes">
           {Object.values(THEMES).map((t) => (
             <button
@@ -126,7 +128,7 @@ export default function Tetris() {
               className={t.id === themeId ? "active" : ""}
               onClick={() => dispatch(setTheme(t.id))}
             >
-              {t.emoji} {t.name}
+              {t.name}
             </button>
           ))}
         </div>
@@ -151,9 +153,9 @@ export default function Tetris() {
 
         <div className="tt-center">
           <Board />
-          {!active && (
+          {!active && !gameOver && (
             <div className="tt-message">
-              <h2>{gameOver ? theme.gameOverText : theme.pausedText}</h2>
+              <h2>{theme.pausedText}</h2>
             </div>
           )}
         </div>
@@ -185,6 +187,15 @@ export default function Tetris() {
       <p className="tt-hint">Keyboard: ← → move · ↑ rotate · ↓ drop · space pause</p>
 
       {theme.mascot && <img className="tt-mascot" src={theme.mascot} alt="" />}
+      {gameOver && (
+        <GameResult label="Game over">
+          <div className="tt-result">
+            <h2>{theme.gameOverText}</h2>
+            <p>{theme.scoreLabel}: {score}</p>
+            <button type="button" onClick={() => dispatch(restart())}>Play again</button>
+          </div>
+        </GameResult>
+      )}
     </div>
   );
 }

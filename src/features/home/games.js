@@ -2,32 +2,38 @@
 export const GAMES = [
   {
     path: "/titanic-quiz",
-    emoji: "🚢",
+    art: "titanic",
     title: "Titanic Quiz",
-    blurb: "Test your Titanic knowledge and learn new facts",
+    blurb: "How much do you know about the Titanic?",
   },
   {
     path: "/tetris",
-    emoji: "🧱",
+    art: "blocks",
     title: "Tetris",
     blurb: "Paw Patrol or Titanic style",
   },
   {
     path: "/reef-swim",
-    emoji: "🏊",
+    art: "reef",
     title: "Reef Swim",
-    blurb: "Swim through the coral reef without a splash",
+    blurb: "Swim through the coral!",
   },
   {
     path: "/jigsaw",
-    emoji: "🧩",
+    art: "jigsaw",
     title: "Jigsaw",
-    blurb: "Turn any picture into a puzzle, timed or relaxed",
+    blurb: "Turn any picture into a puzzle",
   },
   {
     path: "/whack-a-mole",
-    emoji: "🐰",
-    title: "Whack Peter Rabbit",
-    blurb: "Catch Peter in the garden, but leave the carrots!",
+    art: "garden",
+    title: "Peter Rabbit's Garden",
+    blurb: "Collect vegetables and leave the friends to play!",
+  },
+  {
+    path: "/mine-maze",
+    art: "mine",
+    title: "Gem Mine Maze",
+    blurb: "Find the gems and escape the mine",
   },
 ];

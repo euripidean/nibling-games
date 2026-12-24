@@ -1,32 +1,73 @@
 .rs {
-  min-height: 100vh;
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
   background: #063a5c;
   color: #fff;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  overflow: hidden;
 }
 .rs-top {
-  width: min(400px, 100%);
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  width: 100%;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) .75rem max(1rem, env(safe-area-inset-left));
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
+  align-items: flex-start;
+  gap: 1rem;
+  background: linear-gradient(rgba(0, 40, 70, .8), transparent);
+  pointer-events: none;
 }
-.rs-top a { color: #fff; }
-.rs-stage { position: relative; width: min(400px, 100%, calc((100vh - 5rem) * 2 / 3)); }
-.rs-stage svg {
-  display: block; width: 100%; height: auto;
-  border-radius: 16px; touch-action: manipulation; user-select: none; cursor: pointer;
+.rs-top a { color: #fff; pointer-events: auto; }
+.rs-stage { position: relative; width: 100%; height: 100%; }
+.rs-stage > svg {
+  display: block; width: 100%; height: 100%;
+  touch-action: manipulation; user-select: none; cursor: pointer;
 }
 .rs-overlay {
   position: absolute; inset: 0; display: flex; flex-direction: column;
   align-items: center; justify-content: center; text-align: center; gap: 0.5rem;
-  padding: 1rem; background: rgba(0, 40, 70, 0.55); border-radius: 16px; pointer-events: none;
+  padding: 4rem 1rem; background: rgba(0, 40, 70, 0.55); pointer-events: none;
 }
 .rs-overlay h2 { font-size: 2.2rem; margin: 0; }
+.rs-overlay p { margin: .25rem 0; }
 .rs-overlay button { pointer-events: auto; }
+.rs-overlay.rs-ready { justify-content: flex-start; padding-bottom: max(1rem, env(safe-area-inset-bottom)); overflow-y: auto; pointer-events: auto; }
+.rs-ready-content { display: flex; flex-direction: column; width: min(100%, 560px); min-height: 100%; margin: 0 auto; }
+.rs-ready-card {
+  margin: auto 0;
+  padding: 1rem;
+  border: 2px solid #b5dfe6;
+  border-radius: 14px;
+  background: #063a5c;
+}
+.rs-ready-card p { margin: .5rem 0; }
+.rs-boost {
+  position: absolute; top: 6.5rem; right: 1rem; padding: .35rem .7rem;
+  border: 2px solid #fff; border-radius: 1rem; background: #ffb347; color: #063a5c;
+  font-size: 1.1rem; font-weight: 700; pointer-events: none;
+}
+.rs-boost-bubble { transform-box: fill-box; transform-origin: center; animation: rs-boost-bubble .6s ease-out infinite; }
+@keyframes rs-boost-bubble {
+  from { opacity: 1; transform: translate(0, 0) scale(.7); }
+  to { opacity: 0; transform: translate(-18px, -8px) scale(1.2); }
+}
+.rs-party-art { display: block; width: min(85%, 360px); height: auto; max-height: 28vh; }
+.rs-result { padding: 1rem; border: 2px solid #b5dfe6; border-radius: 14px; background: #063a5c; }
+.rs-result h2 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.2rem); }
+.rs-result p { margin: .4rem 0; }
+.rs-result .rs-party-art { margin: 0 auto; }
+.rs-party-friend { animation: rs-party-dance .8s ease-in-out infinite alternate; }
+@keyframes rs-party-dance { to { transform: translateY(-5px) rotate(5deg); } }
+.rs-ready-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem; }
+.rs-difficulties { display: flex; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+.rs-difficulties button { min-width: 90px; min-height: 48px; background: #e5f7fb; color: #0b4f6c; }
+.rs-difficulties button[aria-pressed="true"] { background: #ffd166; color: #263d50; box-shadow: inset 0 0 0 3px #d69528; }
+.rs-start { min-height: 48px; }
+.rs-difficulties button:focus-visible, .rs-start:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
 .rs-bubble { animation: rs-rise linear infinite; }
 .rs-bubble-sway { fill: rgba(255, 255, 255, 0.35); stroke: rgba(255, 255, 255, 0.5); animation: rs-wobble ease-in-out infinite alternate; }
 @keyframes rs-rise { to { transform: translateY(-660px); } }
@@ -61,11 +102,24 @@
 @keyframes rs-kelp-sway { from { transform: skewX(-5deg); } to { transform: skewX(5deg); } }
 
 .rs-critter { animation: rs-cross linear infinite; }
-@keyframes rs-cross { from { transform: translateX(480px); } to { transform: translateX(-60px); } }
+@keyframes rs-cross { from { transform: translateX(var(--rs-width)); } to { transform: translateX(-60px); } }
 .rs-crab-body { animation: rs-scuttle 9s ease-in-out infinite alternate; }
 @keyframes rs-scuttle { from { transform: translateX(60px); } to { transform: translateX(300px); } }
 
+@media (max-width: 400px) {
+  .rs-overlay { padding: 5.5rem 1rem .5rem; }
+  .rs-overlay h2 { font-size: 1.75rem; }
+  .rs-difficulties button { min-width: 0; padding: .5rem .6rem; }
+}
+
+@media (max-height: 450px) {
+  .rs-overlay { padding: 4.5rem 1rem .5rem; gap: .2rem; }
+  .rs-overlay h2 { font-size: 1.5rem; }
+  .rs-overlay p { margin: 0; }
+  .rs-party-art { max-height: 20vh; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .rs-sway, .rs-kelp, .rs-horse, .rs-note, .rs-jelly, .rs-jelly-aura, .rs-spark, .rs-tentacle, .rs-crab-body, .rs-critter, .rs-polyp, .rs-tail, .rs-fin, .rs-bubble-sway { animation: none; }
+  .rs-sway, .rs-kelp, .rs-horse, .rs-note, .rs-jelly, .rs-jelly-aura, .rs-spark, .rs-tentacle, .rs-crab-body, .rs-critter, .rs-polyp, .rs-tail, .rs-fin, .rs-bubble-sway, .rs-party-friend, .rs-boost-bubble { animation: none; }
   .rs-note { opacity: 1; }
 }

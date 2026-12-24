@@ -8,7 +8,6 @@ export const THEMES = {
   pawpatrol: {
     id: "pawpatrol",
     name: "Paw Patrol",
-    emoji: "🐾",
     title: "Paw Patrol Tetris",
     header: pawHeader,
     mascot: pawGif,
@@ -24,7 +23,6 @@ export const THEMES = {
   titanic: {
     id: "titanic",
     name: "Titanic",
-    emoji: "🚢",
     title: "Titanic Tetris",
     header: null,
     mascot: null,

@@ -1,25 +1,8 @@
 import { createSlice } from "@reduxjs/toolkit";
 import { createPuzzle, snapsHome } from "./jigsawUtils";
 
-const BEST_KEY = "nibling-jigsaw-best";
-const loadBest = () => {
-  try {
-    return JSON.parse(globalThis.localStorage?.getItem(BEST_KEY)) || {};
-  } catch {
-    return {};
-  }
-};
-export const saveBest = (best) => {
-  try {
-    globalThis.localStorage?.setItem(BEST_KEY, JSON.stringify(best));
-  } catch {
-    // Saving best times is optional.
-  }
-};
-
-const emptyState = (best = {}) => ({
+const emptyState = () => ({
   phase: "setup", // "setup" | "playing" | "won"
-  mode: "untimed", // "timed" | "untimed"
   target: 12,
   image: null, // { src, width, height }
   rows: 0,
@@ -33,30 +16,29 @@ const emptyState = (best = {}) => ({
   hEdges: [],
   pieces: [],
   zCounter: 0,
-  elapsed: 0,
-  newBest: false,
-  best, // fastest time in seconds, keyed by piece count
+  hintsRemaining: 0,
+  hintedPieceId: null,
 });
 
 const jigsawSlice = createSlice({
   name: "jigsaw",
-  initialState: emptyState(loadBest()),
+  initialState: emptyState(),
   reducers: {
     start: {
       // Cutting the picture involves randomness, so it happens here rather than in the reducer.
-      prepare: ({ image, target, mode }) => ({
+      prepare: ({ image, target }) => ({
         payload: {
           image,
           target,
-          mode,
           ...createPuzzle({ width: image.width, height: image.height, target }),
         },
       }),
-      reducer: (state, action) => ({
-        ...emptyState(state.best),
+      reducer: (_state, action) => ({
+        ...emptyState(),
         ...action.payload,
         phase: "playing",
         zCounter: action.payload.pieces.length,
+        hintsRemaining: action.payload.target >= 24 ? 3 : 0,
       }),
     },
     movePiece: (state, action) => {
@@ -71,6 +53,7 @@ const jigsawSlice = createSlice({
         piece.x = homeX;
         piece.y = homeY;
         piece.placed = true;
+        if (state.hintedPieceId === piece.id) state.hintedPieceId = null;
       } else {
         piece.x = x;
         piece.y = y;
@@ -79,23 +62,19 @@ const jigsawSlice = createSlice({
 
       if (state.pieces.every((p) => p.placed)) {
         state.phase = "won";
-        if (state.mode === "timed") {
-          const key = String(state.pieces.length);
-          const previous = state.best[key];
-          if (previous === undefined || state.elapsed < previous) {
-            state.best[key] = state.elapsed;
-            state.newBest = true;
-          }
-        }
       }
     },
-    tick: (state) => {
-      if (state.phase === "playing") state.elapsed += 1;
+    useHint: (state) => {
+      if (state.phase !== "playing" || state.hintsRemaining === 0) return;
+      const piece = state.pieces.find((item) => !item.placed && item.id !== state.hintedPieceId);
+      if (!piece) return;
+      state.hintedPieceId = piece.id;
+      state.hintsRemaining -= 1;
     },
-    backToSetup: (state) => emptyState(state.best),
+    backToSetup: () => emptyState(),
   },
 });
 
-export const { start, movePiece, tick, backToSetup } = jigsawSlice.actions;
+export const { start, movePiece, useHint, backToSetup } = jigsawSlice.actions;
 export const selectJigsaw = (state) => state.jigsaw;
 export default jigsawSlice.reducer;
