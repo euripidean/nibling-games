@@ -21,7 +21,7 @@ import {
 } from "../../features/reefSwim/reefSwimSlice";
 import { createSpeedBoost } from "../../features/reefSwim/boost";
 import { reefScore } from "../../features/reefSwim/scoring";
-import { playGem, playWin, playWrong, prepareSounds } from "../../utils/sounds";
+import { playWin, playWrong, prepareSounds } from "../../utils/sounds";
 import GameControls from "../GameControls/GameControls";
 import GameResult from "../GameResult/GameResult";
 import { playSong, stopSong } from "./seahorseSong";
@@ -36,7 +36,6 @@ export function dispatchReefWithSounds(store, action) {
   if (previous.status !== "playing") return;
   if (current.status === "over") playWrong();
   else if (current.status === "won") playWin();
-  else if (current.score > previous.score) playGem();
 }
 
 function Coral({ coral, gap }) {
