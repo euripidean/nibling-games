@@ -22,12 +22,14 @@ function reefStore(overrides = {}) {
 }
 
 describe("reef sounds", () => {
-  it("sounds once when a coral is passed", () => {
+  it("passes coral without playing a sound", () => {
     const store = reefStore();
     dispatchReefWithSounds(store, tick(0, 1));
     dispatchReefWithSounds(store, tick(0, 1));
     expect(store.getState().reefSwim.score).toBe(1);
-    expect(playGem).toHaveBeenCalledOnce();
+    expect(playGem).not.toHaveBeenCalled();
+    expect(playWin).not.toHaveBeenCalled();
+    expect(playWrong).not.toHaveBeenCalled();
   });
 
   it("plays a celebration at the Easy goal and a gentle sound on a crash", () => {
