@@ -5,14 +5,15 @@ export function scoreEvent(game, previous, current) {
   if (game === "titanicQuiz" && !previous.finished && current.finished) {
     return { game, variant: "standard", value: current.score };
   }
-  if (game === "reefSwim" && previous.status !== "over" && current.status === "over") {
+  if (game === "reefSwim" && previous.status !== "over" && previous.status !== "won" &&
+    (current.status === "over" || current.status === "won")) {
     return { game, variant: current.difficulty, value: current.score };
   }
   if (game === "whackAMole" && previous.isPlaying && (current.levelComplete || current.gameOver)) {
     return { game, variant: "standard", value: current.score };
   }
   if (game === "mineMaze" && previous.status !== "won" && current.status === "won") {
-    return { game, variant: "standard", value: current.steps };
+    return { game, variant: "time", value: current.elapsedSeconds };
   }
   return null;
 }

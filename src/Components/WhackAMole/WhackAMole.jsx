@@ -200,13 +200,10 @@ export default function WhackAMole() {
           <div className="instructions">
             <h3>How to Play:</h3>
             <ul>
-              <li>Click Peter when he pops up from the soil</li>
-              <li>Get 3-10 points per hit</li>
-              <li>Catch Peter {HITS_PER_LEVEL} times to reach the next level</li>
+              <li>Tap Peter when he pops up!</li>
               <li>Leave the carrots alone!</li>
-              <li>There's no time limit</li>
-              <li>10 levels total - each one gets a little faster!</li>
-              <li>Peter stays up for plenty of time, so take your time!</li>
+              <li>Catch Peter {HITS_PER_LEVEL} times to finish each level.</li>
+              <li>There are 10 levels. No timer!</li>
             </ul>
           </div>
           <button className="btn btn-primary btn-large" onClick={handleGameStart}>

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 import { useLeaderboard } from "../../features/leaderboard/LeaderboardProvider";
 import { PLAYERS } from "../../features/leaderboard/storage";
 import { bestReefScore } from "../../features/reefSwim/scoring";
+import { formatMazeTime } from "../../features/mineMaze/mineMazeSlice";
 import "./Home.css";
 
 const BASE_ROWS = [
@@ -9,7 +10,7 @@ const BASE_ROWS = [
   { game: "tetris", variant: "standard", label: "Tetris" },
   { game: "titanicQuiz", variant: "standard", label: "Titanic Quiz" },
   { game: "whackAMole", variant: "standard", label: "Whack Peter Rabbit" },
-  { game: "mineMaze", variant: "standard", label: "Gem Mine Maze" },
+  { game: "mineMaze", variant: "time", label: "Gem Mine Maze" },
 ];
 
 export default function Leaderboard() {
@@ -41,15 +42,13 @@ export default function Leaderboard() {
                     {PLAYERS.map((name) => {
                       const record = records.find((r) => r.player === name && r.game === row.game && r.variant === row.variant);
                       const value = row.game === "reefSwim" ? bestReefScore(records, name) : record?.value;
-                      return <td key={name}>{value ?? "—"}</td>;
+                      return <td key={name}>{value == null ? "—" : row.game === "mineMaze" ? formatMazeTime(value) : value}</td>;
                     })}
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          <p className="leaderboard-footnote">Reef: Easy ×1 · Medium ×2 · Hard ×3<br />Maze: fewest steps</p>
-          <p className="leaderboard-footnote">Scores stay in this browser. Clearing its data removes them.</p>
         </section>
       </div>
     </main>

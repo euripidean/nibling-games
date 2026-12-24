@@ -10,6 +10,7 @@ export const CORAL_W = 64;
 export const GAP = 190; // generous for little swimmers
 export const SPACING = 230; // horizontal distance between coral columns
 export const SPEED = 2.4;
+const SPEED_BOOST = 2;
 export const GRAVITY = 0.3;
 export const FLAP = -6;
 export const MAX_FALL = 7;
@@ -19,6 +20,9 @@ export const SONG_EVERY = 10 * W; // fixed swimming distance between seahorse vi
 export const JELLY_FREE = 5 * W; // fixed jellyfish-free distance after the song
 export const SONG_TICKS = 150; // how long the song lasts (about 2.5s)
 export const FLEE_SPEED = 4;
+export const EASY_GOAL = 15;
+export const MAX_BOOSTS = 3;
+export const BOOST_EVERY = { medium: 3, hard: 5 };
 export const DIFFICULTIES = {
   easy: { gap: 310, speed: 1.5, spacing: 280, gravity: 0.18, flap: -4.5, maxFall: 4.5, jellyChance: 0 },
   medium: { gap: 250, speed: 1.95, spacing: 255, gravity: 0.24, flap: -5.2, maxFall: 5.5, jellyChance: 0.35 },
@@ -56,7 +60,7 @@ export const saveBest = (best, difficulty = "hard") => {
 };
 
 export const startState = (best = 0, worldWidth = W, difficulty = "hard") => ({
-  status: "ready", // "ready" | "playing" | "over"
+  status: "ready", // "ready" | "playing" | "over" | "won"
   difficulty,
   worldWidth,
   y: H / 2,
@@ -71,6 +75,7 @@ export const startState = (best = 0, worldWidth = W, difficulty = "hard") => ({
   sinceSpawn: DIFFICULTIES[difficulty].spacing, // so the first coral appears straight away
   score: 0,
   best,
+  boosts: 1,
 });
 
 // Circle vs the two rectangles of a coral column.
@@ -117,20 +122,26 @@ const reefSwimSlice = createSlice({
       },
     },
     flap: (state) => {
-      if (state.status === "over") return;
+      if (state.status === "over" || state.status === "won") return;
       state.status = "playing";
       state.vy = DIFFICULTIES[state.difficulty].flap;
+    },
+    useBoost: (state) => {
+      if (state.status === "playing" && state.difficulty !== "easy" && state.boosts > 0) {
+        state.boosts -= 1;
+      }
     },
     // `random` (0-1) decides where a new coral's gap goes and `jellyRandom` (0-1)
     // whether/where a jellyfish floats between columns; both are supplied here
     // so the reducer itself stays pure.
     tick: {
-      prepare: (random = Math.random(), jellyRandom = Math.random()) => ({
-        payload: { random, jellyRandom },
+      prepare: (random = Math.random(), jellyRandom = Math.random(), boosting = false) => ({
+        payload: { random, jellyRandom, boosting },
       }),
       reducer: (state, action) => {
         if (state.status !== "playing") return;
-        const { gap, speed, spacing, gravity, maxFall, jellyChance } = DIFFICULTIES[state.difficulty];
+        const { gap, speed: normalSpeed, spacing, gravity, maxFall, jellyChance } = DIFFICULTIES[state.difficulty];
+        const speed = normalSpeed * (action.payload.boosting ? SPEED_BOOST : 1);
 
         state.vy = Math.min(state.vy + gravity, maxFall);
         state.y += state.vy;
@@ -142,7 +153,7 @@ const reefSwimSlice = createSlice({
         for (const coral of state.corals) coral.x -= speed;
         state.corals = state.corals.filter((c) => c.x + CORAL_W > 0);
         state.distance += speed;
-        if (!state.seahorse && Math.floor(state.distance / SONG_EVERY) > state.songsPlayed) {
+        if (jellyChance > 0 && !state.seahorse && Math.floor(state.distance / SONG_EVERY) > state.songsPlayed) {
           state.songsPlayed += 1;
           state.seahorse = { x: state.worldWidth + 30, phase: "arriving", age: 0 };
         }
@@ -203,6 +214,10 @@ const reefSwimSlice = createSlice({
           if (!coral.passed && coral.x + CORAL_W < SWIMMER_X - SWIMMER_R) {
             coral.passed = true;
             state.score += 1;
+            const boostEvery = BOOST_EVERY[state.difficulty];
+            if (boostEvery && state.score % boostEvery === 0) {
+              state.boosts = Math.min(MAX_BOOSTS, state.boosts + 1);
+            }
           }
         }
 
@@ -213,6 +228,9 @@ const reefSwimSlice = createSlice({
         if (crashed) {
           state.status = "over";
           state.best = Math.max(state.best, state.score);
+        } else if (state.difficulty === "easy" && state.score >= EASY_GOAL) {
+          state.status = "won";
+          state.best = Math.max(state.best, state.score);
         }
       },
     },
@@ -220,6 +238,6 @@ const reefSwimSlice = createSlice({
   },
 });
 
-export const { flap, tick, restart, resizeWorld, selectDifficulty } = reefSwimSlice.actions;
+export const { flap, tick, restart, resizeWorld, selectDifficulty, useBoost } = reefSwimSlice.actions;
 export const selectReefSwim = (state) => state.reefSwim;
 export default reefSwimSlice.reducer;

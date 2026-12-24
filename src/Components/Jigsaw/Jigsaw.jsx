@@ -18,6 +18,10 @@ import { playCorrect, playWin, playWrong } from "./sounds";
 import "./Jigsaw.css";
 
 const BASE = import.meta.env.BASE_URL;
+const PICTURE_GROUPS = [
+  { id: "created", label: "Created pictures" },
+  { id: "downloaded", label: "Downloaded pictures" },
+];
 
 function Setup() {
   const dispatch = useDispatch();
@@ -38,25 +42,44 @@ function Setup() {
 
   useEffect(() => {
     fetch(`${BASE}puzzles/index.json`)
-      .then((r) => r.json())
-      .then(setSamples)
-      .catch(() => setSamples([]));
+      .then((r) => {
+        if (!r.ok) throw new Error("Could not load pictures");
+        return r.json();
+      })
+      .then((pictures) => {
+        if (!Array.isArray(pictures) || pictures.some((picture) =>
+          !picture || typeof picture.name !== "string" || typeof picture.file !== "string" ||
+          !PICTURE_GROUPS.some((group) => group.id === (picture.group ?? "created"))
+        )) throw new Error("Invalid picture list");
+        setSamples(pictures);
+      })
+      .catch(() => setError("Could not load the starter pictures. Please refresh and try again."));
   }, []);
 
   return (
     <div className="jg-setup">
       <h2>1. Pick a picture</h2>
-      <div className="jg-samples">
-        {samples.map((s) => (
-          <button
-            key={s.file}
-            className="jg-sample"
-            onClick={() => choose(`${BASE}puzzles/${s.file}`, s.name)}
-          >
-            <img src={`${BASE}puzzles/${s.file}`} alt="" />
-            <span>{s.name}</span>
-          </button>
-        ))}
+      {PICTURE_GROUPS.map((group) => {
+        const pictures = samples.filter((picture) => (picture.group ?? "created") === group.id);
+        if (!pictures.length) return null;
+        return (
+          <section key={group.id} className="jg-picture-group" aria-label={group.label}>
+            <div className="jg-samples">
+              {pictures.map((s) => (
+                <button
+                  key={s.file}
+                  className="jg-sample"
+                  onClick={() => choose(`${BASE}puzzles/${s.file}`, s.name)}
+                >
+                  <img src={`${BASE}puzzles/${s.file}`} alt="" />
+                  <span>{s.name}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+        );
+      })}
+      <div className="jg-samples jg-own-picture">
         <label className="jg-sample jg-upload">
           <span className="jg-plus">📷</span>
           <span>Use my own picture</span>
@@ -68,7 +91,6 @@ function Setup() {
           />
         </label>
       </div>
-      <p className="jg-note">Pictures you choose stay on this device and are never uploaded.</p>
       {error && <p className="jg-error">{error}</p>}
       {image && (
         <p className="jg-chosen">
@@ -219,7 +241,7 @@ function Play() {
         })}
       </svg>
       <p className="jg-note">
-        Drag pieces onto the picture. They click into place when they're in the right spot. {rows} × {cols} pieces.
+        Drag the pieces into place. {rows} × {cols} pieces.
       </p>
 
       {phase === "won" && (

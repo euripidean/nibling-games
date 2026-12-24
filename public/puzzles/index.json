@@ -1,4 +1,12 @@
 [
   { "name": "Coral Reef", "file": "reef.svg" },
-  { "name": "Outer Space", "file": "space.svg" }
+  { "name": "Outer Space", "file": "space.svg" },
+  { "name": "Dinosaur Valley", "file": "dinosaurs.svg" },
+  { "name": "Happy Train", "file": "train.svg" },
+  { "name": "Snowy Christmas", "file": "winter.svg" },
+  { "name": "Blocky Mine", "file": "mine.svg" },
+  { "name": "Minecraft", "file": "minecraft.webp", "group": "downloaded" },
+  { "name": "Octonauts", "file": "octonauts.jpg", "group": "downloaded" },
+  { "name": "Paw Patrol", "file": "paw-patrol.avif", "group": "downloaded" },
+  { "name": "Peter Rabbit", "file": "peter-rabbit.jpg", "group": "downloaded" }
 ]

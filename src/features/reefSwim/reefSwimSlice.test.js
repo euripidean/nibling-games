@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import reducer, {
   CORAL_W,
   DIFFICULTIES,
+  EASY_GOAL,
   FLAP,
   FLOOR_Y,
   GAP,
@@ -9,6 +10,7 @@ import reducer, {
   H,
   hitsCoral,
   hitsJelly,
+  MAX_BOOSTS,
   SONG_EVERY,
   SONG_TICKS,
   JELLY_FREE,
@@ -22,6 +24,7 @@ import reducer, {
   startState,
   SWIMMER_X,
   tick,
+  useBoost,
 } from "./reefSwimSlice";
 
 const playing = (overrides = {}) => ({
@@ -63,6 +66,45 @@ describe("flap and gravity", () => {
 });
 
 describe("coral", () => {
+  it("moves through the reef faster while boosting, then returns to normal", () => {
+    const state = playing({
+      difficulty: "easy", corals: [coral(300)],
+      jellies: [{ id: 2, x: 350, baseY: 200, phase: 0 }],
+    });
+    const normal = reducer(state, tick(0.5, 0.99));
+    const boosted = reducer(state, tick(0.5, 0.99, true));
+    expect(boosted.distance).toBeCloseTo(normal.distance * 2);
+    expect(boosted.corals[0].x).toBeLessThan(normal.corals[0].x);
+    expect(boosted.jellies[0].x).toBeLessThan(normal.jellies[0].x);
+    const released = reducer(boosted, tick(0.5, 0.99, false));
+    expect(released.distance - boosted.distance).toBeCloseTo(normal.distance);
+  });
+
+  it("counts a coral passed while boosting and finishes Easy at the goal", () => {
+    const state = playing({ difficulty: "easy", score: EASY_GOAL - 1, corals: [coral(24)] });
+    expect(reducer(state, tick(0.5, 0.99))).toMatchObject({ status: "playing", score: 14 });
+    expect(reducer(state, tick(0.5, 0.99, true))).toMatchObject({ status: "won", score: 15 });
+  });
+
+  it("earns boosts after three Medium or five Hard corals, up to the limit", () => {
+    for (const [difficulty, every] of [["medium", 3], ["hard", 5]]) {
+      const state = playing({ difficulty, score: every - 1, boosts: 0, corals: [coral(23)] });
+      expect(reducer({ ...state, score: every - 2 }, tick(0.5, 0.99)).boosts).toBe(0);
+      expect(reducer(state, tick(0.5, 0.99)).boosts).toBe(1);
+      expect(reducer({ ...state, boosts: MAX_BOOSTS }, tick(0.5, 0.99)).boosts).toBe(MAX_BOOSTS);
+    }
+  });
+
+  it("spends limited boosts only while playing and resets them for a new game", () => {
+    const state = playing({ difficulty: "medium", boosts: 1 });
+    const spent = reducer(state, useBoost());
+    expect(spent.boosts).toBe(0);
+    expect(reducer(spent, useBoost()).boosts).toBe(0);
+    expect(reducer({ ...state, difficulty: "easy" }, useBoost()).boosts).toBe(1);
+    expect(reducer({ ...state, status: "over" }, useBoost()).boosts).toBe(1);
+    expect(reducer(spent, restart()).boosts).toBe(1);
+  });
+
   it("spawns a coral on the first tick with the gap placed by the random value", () => {
     const low = reducer(playing({ sinceSpawn: 1000 }), tick(0));
     const high = reducer(playing({ sinceSpawn: 1000 }), tick(1));
@@ -134,6 +176,33 @@ describe("coral", () => {
     expect(s.corals[0].passed).toBe(true);
     expect(s.score).toBe(1);
     expect(s.status).toBe("playing");
+  });
+
+  it("finishes Easy after passing the fifteenth coral and keeps the best score", () => {
+    const state = playing({ difficulty: "easy", score: EASY_GOAL - 1, best: 10, corals: [coral(23)] });
+    const before = reducer({ ...state, corals: [coral(24)] }, tick(0.5, 0.99));
+    expect(before).toMatchObject({ status: "playing", score: 14 });
+
+    const won = reducer(state, tick(0.5, 0.99));
+    expect(won).toMatchObject({ status: "won", score: 15, best: 15 });
+    expect(reducer(won, tick(0.5, 0.99))).toEqual(won);
+    expect(reducer(won, flap())).toEqual(won);
+    expect(reducer(won, restart())).toMatchObject({ status: "ready", difficulty: "easy", score: 0, best: 15 });
+    expect(reducer({ ...state, best: 20 }, tick(0.5, 0.99)).best).toBe(20);
+  });
+
+  it("keeps Medium and Hard going past 15 corals", () => {
+    for (const difficulty of ["medium", "hard"]) {
+      const state = playing({ difficulty, score: EASY_GOAL - 1, corals: [coral(23)] });
+      expect(reducer(state, tick(0.5, 0.99))).toMatchObject({ status: "playing", score: 15 });
+    }
+  });
+
+  it("ends in a crash rather than a party if the swimmer hits the seabed at the goal", () => {
+    const state = playing({
+      difficulty: "easy", score: EASY_GOAL - 1, y: FLOOR_Y - 14, corals: [coral(23)],
+    });
+    expect(reducer(state, tick(0.5, 0.99))).toMatchObject({ status: "over", score: 15, best: 15 });
   });
 
   it("hitting a coral ends the game and records the best score", () => {
@@ -225,6 +294,19 @@ describe("jellyfish", () => {
 
 describe("seahorse song", () => {
   const jelly = { id: 9, x: 250, baseY: 200, phase: 0 };
+
+  it("only visits levels that have jellyfish", () => {
+    for (const distance of [SONG_EVERY - 1, 2 * SONG_EVERY - 1]) {
+      const easy = reducer(playing({ difficulty: "easy", distance }), tick(0.5, 0));
+      expect(easy.seahorse).toBeNull();
+      expect(easy.songsPlayed).toBe(0);
+    }
+    for (const difficulty of ["medium", "hard"]) {
+      const state = reducer(playing({ difficulty, distance: SONG_EVERY - 1 }), tick(0.5, 0.99));
+      expect(state.seahorse).not.toBeNull();
+      expect(state.songsPlayed).toBe(1);
+    }
+  });
 
   it("a seahorse arrives every 4 screens", () => {
     const before = reducer(playing({ distance: SONG_EVERY - 10 }), tick(0.5, 0.99));

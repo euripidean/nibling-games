@@ -4,7 +4,7 @@ export const GAMES = [
     path: "/titanic-quiz",
     art: "titanic",
     title: "Titanic Quiz",
-    blurb: "Test your Titanic knowledge and learn new facts",
+    blurb: "How much do you know about the Titanic?",
   },
   {
     path: "/tetris",
@@ -16,13 +16,13 @@ export const GAMES = [
     path: "/reef-swim",
     art: "reef",
     title: "Reef Swim",
-    blurb: "Swim through the coral reef without a splash",
+    blurb: "Swim through the coral!",
   },
   {
     path: "/jigsaw",
     art: "jigsaw",
     title: "Jigsaw",
-    blurb: "Turn any picture into a relaxing puzzle",
+    blurb: "Turn any picture into a puzzle",
   },
   {
     path: "/whack-a-mole",
@@ -34,6 +34,6 @@ export const GAMES = [
     path: "/mine-maze",
     art: "mine",
     title: "Gem Mine Maze",
-    blurb: "Explore a blocky mine and find the hidden gems",
+    blurb: "Find the gems and escape the mine",
   },
 ];

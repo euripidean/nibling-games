@@ -6,6 +6,10 @@ export const GEM_COUNT = 3;
 export const START = { x: 1, y: 1 };
 export const EXIT = { x: MAZE_SIZE - 2, y: MAZE_SIZE - 2 };
 
+export function formatMazeTime(seconds) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 export function createMaze(random = Math.random) {
   const cells = Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(0));
   const stack = [START];
@@ -41,7 +45,8 @@ const initialState = {
   gems: [],
   position: START,
   collected: 0,
-  steps: 0,
+  startedAt: null,
+  elapsedSeconds: null,
   status: "ready",
   exitLocked: false,
 };
@@ -51,32 +56,40 @@ const mineMazeSlice = createSlice({
   initialState,
   reducers: {
     startMaze: {
-      prepare: () => ({ payload: createMaze() }),
+      prepare: (startedAt) => {
+        const maze = createMaze();
+        return { payload: { ...maze, startedAt: startedAt ?? performance.now() } };
+      },
       reducer: (_state, action) => ({
         ...initialState,
         ...action.payload,
         status: "playing",
       }),
     },
-    move: (state, action) => {
-      if (state.status !== "playing") return;
-      const directions = {
-        up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
-      };
-      const direction = directions[action.payload];
-      if (!direction) return;
-      const x = state.position.x + direction[0];
-      const y = state.position.y + direction[1];
-      if (!state.cells[y]?.[x]) return;
-      state.exitLocked = x === EXIT.x && y === EXIT.y && state.collected < GEM_COUNT;
-      state.position = { x, y };
-      state.steps += 1;
-      const gemIndex = state.gems.findIndex((gem) => gem.x === x && gem.y === y);
-      if (gemIndex !== -1) {
-        state.gems.splice(gemIndex, 1);
-        state.collected += 1;
-      }
-      if (x === EXIT.x && y === EXIT.y && state.collected === GEM_COUNT) state.status = "won";
+    move: {
+      prepare: (direction, now = performance.now()) => ({ payload: { direction, now } }),
+      reducer: (state, action) => {
+        if (state.status !== "playing") return;
+        const directions = {
+          up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0],
+        };
+        const direction = directions[action.payload.direction];
+        if (!direction) return;
+        const x = state.position.x + direction[0];
+        const y = state.position.y + direction[1];
+        if (!state.cells[y]?.[x]) return;
+        state.exitLocked = x === EXIT.x && y === EXIT.y && state.collected < GEM_COUNT;
+        state.position = { x, y };
+        const gemIndex = state.gems.findIndex((gem) => gem.x === x && gem.y === y);
+        if (gemIndex !== -1) {
+          state.gems.splice(gemIndex, 1);
+          state.collected += 1;
+        }
+        if (x === EXIT.x && y === EXIT.y && state.collected === GEM_COUNT) {
+          state.status = "won";
+          state.elapsedSeconds = Math.floor(Math.max(0, action.payload.now - state.startedAt) / 1000);
+        }
+      },
     },
     resetMaze: () => initialState,
   },

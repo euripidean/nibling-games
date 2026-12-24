@@ -130,9 +130,9 @@ export default function Home() {
         <header className="home-hero">
           <div className="home-hero-copy">
             <h1>Dylan &amp; Theo's <span>Gamedeck</span></h1>
-            <p>{player} is playing. Pick a game and let the fun begin.</p>
+            <p>{player} is playing!</p>
             <button className="home-explore" type="button" onClick={() => document.getElementById("games").scrollIntoView({ behavior: "smooth" })}>
-              Explore the games <span aria-hidden="true">↓</span>
+              Pick a game <span aria-hidden="true">↓</span>
             </button>
             <div className="home-actions">
               <Link to="/leaderboard">View leaderboard</Link>
@@ -145,10 +145,8 @@ export default function Home() {
         <section className="home-games" id="games" aria-labelledby="games-heading">
           <div className="home-section-heading">
             <div>
-              <span className="home-section-label">READY, SET, PLAY</span>
               <h2 id="games-heading">Your games</h2>
             </div>
-            <span className="home-game-count">{GAMES.length} games to explore</span>
           </div>
           <div className="home-game-list">
             {[...GAMES].sort((a, b) => a.title.localeCompare(b.title)).map((game) => (

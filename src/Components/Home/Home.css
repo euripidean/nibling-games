@@ -76,7 +76,6 @@
 }
 .home-section-label { color: #84715f; }
 .home-section-heading h2 { margin: .25rem 0 0; font-size: 2rem; letter-spacing: -.04em; }
-.home-game-count { color: #716f75; font-size: .9rem; font-weight: bold; }
 .home-game-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
 .home-game-card {
   display: flex;

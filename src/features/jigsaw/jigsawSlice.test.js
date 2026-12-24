@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync, statSync } from "node:fs";
 import reducer, { backToSetup, movePiece, start } from "./jigsawSlice";
 import { createPuzzle, gridFor, piecePath, sidesOf } from "./jigsawUtils";
 
@@ -11,6 +12,22 @@ const image = { src: "data:,", width: 1200, height: 800 };
 const begin = (target = 12) =>
   reducer(undefined, start({ image, target }));
 const homeOf = (s, p) => ({ x: p.col * s.cw, y: p.row * s.ch });
+
+describe("starter pictures", () => {
+  it("lists unique, available image files", () => {
+    const directory = new URL("../../../public/puzzles/", import.meta.url);
+    const samples = JSON.parse(readFileSync(new URL("index.json", directory), "utf8"));
+    expect(samples.length).toBeGreaterThan(0);
+    expect(new Set(samples.map((sample) => sample.file)).size).toBe(samples.length);
+    for (const sample of samples) {
+      expect(sample.name).toBeTruthy();
+      expect(["created", "downloaded"]).toContain(sample.group ?? "created");
+      expect(statSync(new URL(sample.file, directory)).isFile()).toBe(true);
+    }
+    expect(samples.find((sample) => sample.file === "minecraft.webp").group).toBe("downloaded");
+    expect(samples.find((sample) => sample.file === "dinosaurs.svg").group ?? "created").toBe("created");
+  });
+});
 
 describe("gridFor", () => {
   it("makes roughly square pieces that match the requested count", () => {

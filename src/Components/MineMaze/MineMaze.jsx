@@ -1,7 +1,7 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { Link } from "react-router-dom";
-import { EXIT, GEM_COUNT, move, startMaze } from "../../features/mineMaze/mineMazeSlice";
+import { EXIT, formatMazeTime, GEM_COUNT, move, startMaze } from "../../features/mineMaze/mineMazeSlice";
 import "./MineMaze.css";
 
 const KEYS = {
@@ -46,7 +46,15 @@ function Exit({ unlocked }) {
 
 export default function MineMaze() {
   const dispatch = useDispatch();
-  const { cells, gems, position, collected, steps, status, exitLocked } = useSelector((state) => state.mineMaze);
+  const { cells, gems, position, collected, startedAt, elapsedSeconds, status, exitLocked } = useSelector((state) => state.mineMaze);
+  const [now, setNow] = useState(() => performance.now());
+
+  useEffect(() => {
+    if (status !== "playing") return undefined;
+    setNow(performance.now());
+    const timer = setInterval(() => setNow(performance.now()), 250);
+    return () => clearInterval(timer);
+  }, [startedAt, status]);
 
   useEffect(() => {
     const handleKey = (event) => {
@@ -72,7 +80,6 @@ export default function MineMaze() {
           </button>
         </header>
         <div className="mine-heading">
-          <span className="mine-eyebrow">A BLOCKY UNDERGROUND ADVENTURE</span>
           <h1>Gem Mine Maze</h1>
           <p>Collect all {GEM_COUNT} gems, then find the glowing exit!</p>
         </div>
@@ -81,14 +88,14 @@ export default function MineMaze() {
           <section className="mine-intro">
             <div className="mine-intro-art"><Miner /><Gem /><Exit unlocked /></div>
             <h2>Ready to explore?</h2>
-            <p>Use the arrow keys, WASD, or the arrow buttons to guide your miner through the tunnels.</p>
+            <p>Use the arrow keys, WASD or buttons to move.</p>
             <button type="button" onClick={() => dispatch(startMaze())}>Start adventure</button>
           </section>
         ) : (
           <>
             <div className="mine-stats" aria-label="Maze progress">
               <span>Gems <strong>{collected} / {GEM_COUNT}</strong></span>
-              <span>Steps <strong>{steps}</strong></span>
+              <span>Time <strong>{formatMazeTime(status === "won" ? elapsedSeconds : Math.floor(Math.max(0, now - startedAt) / 1000))}</strong></span>
               <span>Exit <strong>{collected === GEM_COUNT ? "Open!" : "Locked"}</strong></span>
             </div>
             <div className="mine-board" role="img" aria-label={`Mine maze. Miner at column ${position.x + 1}, row ${position.y + 1}. ${collected} of ${GEM_COUNT} gems collected.`}>
@@ -106,7 +113,7 @@ export default function MineMaze() {
               }))}
             </div>
             <div className="mine-message" aria-live="polite">
-              {status === "won" ? `Amazing! You found the exit in ${steps} steps!` :
+              {status === "won" ? `Amazing! You found the exit in ${formatMazeTime(elapsedSeconds)}!` :
                 exitLocked ? "The exit is locked. Find all three gems first!" :
                   collected === GEM_COUNT ? "All gems found! Head for the glowing exit." : "Explore the tunnels and find the gems."}
             </div>
@@ -120,7 +127,7 @@ export default function MineMaze() {
                 <button type="button" className="mine-right" aria-label="Move right" onClick={() => dispatch(move("right"))}>▶</button>
               </div>
             )}
-            <p className="mine-hint">Move with the arrow keys, WASD, or the buttons. Your fewest steps are saved on this device.</p>
+            <p className="mine-hint">Move with the arrow keys, WASD or buttons. Can you beat your time?</p>
           </>
         )}
       </div>

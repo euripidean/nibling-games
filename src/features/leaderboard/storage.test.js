@@ -46,6 +46,16 @@ describe("local leaderboard", () => {
     expect(loadRecords()).toContainEqual({ player: "Dylan", game: "reefSwim", variant: "hard", value: 5 });
   });
 
+  it("keeps maze times separate from old step scores", () => {
+    const old = { player: "Dylan", game: "mineMaze", variant: "standard", value: 40 };
+    const time = { player: "Dylan", game: "mineMaze", variant: "time", value: 80 };
+    saveRecord(old);
+    saveRecord(time);
+    saveRecord({ ...time, value: 90 });
+    saveRecord({ ...time, value: 65 });
+    expect(loadRecords()).toEqual([old, { ...time, value: 65 }]);
+  });
+
   it("does not overwrite unreadable data and surfaces storage failures", () => {
     data.set(STORAGE_KEY, "not json");
     expect(() => saveRecord({ player: "Dylan", game: "tetris", variant: "standard", value: 4 })).toThrow();

@@ -28,7 +28,6 @@ export default function PlayerSelection() {
       <section className="player-selection-card" aria-labelledby="player-heading">
         <p className="home-section-label">DYLAN &amp; THEO'S GAMEDECK</p>
         <h1 id="player-heading">Who's playing?</h1>
-        <p>Choose your name to start playing and save your scores.</p>
         <div className="player-selection-buttons">
           {PLAYERS.map((name) => (
             <button key={name} type="button" onClick={() => choosePlayer(name)}>{name}</button>
