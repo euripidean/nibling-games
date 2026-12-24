@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import reducer, { createMaze, EXIT, exitForSize, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, MAZE_SIZE, move, resetMaze, START, startMaze, tick } from "./mineMazeSlice";
+import reducer, { createMaze, EXIT, exitForSize, formatMazeDuration, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, MAZE_SIZE, move, resetMaze, START, startMaze, tick } from "./mineMazeSlice";
 
 function seededRandom(seed) {
   return () => {
@@ -124,6 +124,17 @@ describe("Gem Mine Maze", () => {
     expect(formatMazeTime(0)).toBe("0:00");
     expect(formatMazeTime(65)).toBe("1:05");
     expect(formatMazeTime(3600)).toBe("60:00");
+  });
+
+  it("writes escape durations with appropriate units", () => {
+    expect(formatMazeDuration(0)).toBe("0 seconds");
+    expect(formatMazeDuration(1)).toBe("1 second");
+    expect(formatMazeDuration(8)).toBe("8 seconds");
+    expect(formatMazeDuration(60)).toBe("1 minute");
+    expect(formatMazeDuration(61)).toBe("1 minute and 1 second");
+    expect(formatMazeDuration(125)).toBe("2 minutes and 5 seconds");
+    expect(formatMazeDuration(3600)).toBe("1 hour");
+    expect(formatMazeDuration(3661)).toBe("1 hour, 1 minute and 1 second");
   });
 
   it("starts timed difficulties with more gems and safe worm spawns", () => {

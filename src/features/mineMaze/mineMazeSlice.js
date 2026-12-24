@@ -22,6 +22,19 @@ export function formatMazeTime(seconds) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
+export function formatMazeDuration(seconds) {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor(seconds / 60) % 60;
+  const remainingSeconds = seconds % 60;
+  const parts = [];
+  if (hours) parts.push(`${hours} hour${hours === 1 ? "" : "s"}`);
+  if (minutes) parts.push(`${minutes} minute${minutes === 1 ? "" : "s"}`);
+  if (remainingSeconds || !parts.length) {
+    parts.push(`${remainingSeconds} second${remainingSeconds === 1 ? "" : "s"}`);
+  }
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
+}
+
 export function createMaze(random = Math.random, gemCount = GEM_COUNT, { bypassExit = false, size = MAZE_SIZE, branching = false, escapeRoutes = 0 } = {}) {
   if (!Number.isInteger(size) || size < 5 || size % 2 === 0) throw new Error("Invalid maze size");
   if (!Number.isInteger(escapeRoutes) || escapeRoutes < 0) throw new Error("Invalid escape route count");

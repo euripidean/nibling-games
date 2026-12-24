@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync, statSync } from "node:fs";
-import reducer, { backToSetup, movePiece, start } from "./jigsawSlice";
-import { createPuzzle, gridFor, piecePath, sidesOf } from "./jigsawUtils";
+import reducer, { backToSetup, movePiece, start, useHint } from "./jigsawSlice";
+import { createPuzzle, dropFeedback, gridFor, piecePath, sidesOf } from "./jigsawUtils";
 
 const seeded = () => {
   let s = 11;
@@ -111,6 +111,54 @@ describe("playing", () => {
     let s = begin();
     for (const p of s.pieces) s = reducer(s, movePiece({ id: p.id, ...homeOf(s, p) }));
     expect(s.phase).toBe("won");
+  });
+
+  it("only treats a moved piece as a wrong placement when its centre is on the picture", () => {
+    const piece = { id: 0, row: 1, col: 1, x: -200, y: 200, placed: false };
+    const game = { bw: 1000, bh: 600, cw: 100, ch: 100, pieces: [piece, { id: 1, placed: false }] };
+
+    expect(dropFeedback(game, piece, -60, 200)).toBeNull();
+    expect(dropFeedback(game, piece, -200, 201)).toBeNull();
+    expect(dropFeedback(game, piece, -50, 200)).toBe("wrong");
+    expect(dropFeedback(game, piece, 100, 100)).toBe("correct");
+    expect(dropFeedback({ ...game, pieces: [piece] }, piece, 100, 100)).toBe("win");
+  });
+});
+
+describe("jigsaw hints", () => {
+  it("offers three hints only for the selected sizes of 24 and above", () => {
+    for (const size of [6, 12]) expect(begin(size).hintsRemaining).toBe(0);
+    for (const size of [24, 48, 96]) expect(begin(size).hintsRemaining).toBe(3);
+    expect(reducer(begin(12), useHint()).hintedPieceId).toBeNull();
+  });
+
+  it("highlights a loose piece, clears it when placed, and stops after three hints", () => {
+    let state = reducer(begin(24), useHint());
+    const first = state.pieces.find((piece) => piece.id === state.hintedPieceId);
+    expect(first.placed).toBe(false);
+    expect(state.hintsRemaining).toBe(2);
+    state = reducer(state, movePiece({ id: first.id, x: -200, y: -200 }));
+    expect(state.hintedPieceId).toBe(first.id);
+    state = reducer(state, movePiece({ id: first.id, ...homeOf(state, first) }));
+    expect(state.hintedPieceId).toBeNull();
+    state = reducer(state, useHint());
+    expect(state.hintedPieceId).not.toBe(first.id);
+    const second = state.hintedPieceId;
+    state = reducer(state, useHint());
+    expect(state.hintedPieceId).not.toBe(second);
+    expect(state.hintsRemaining).toBe(0);
+    expect(reducer(state, useHint())).toEqual(state);
+    expect(reducer(state, start({ image, target: 24 }))).toMatchObject({ hintsRemaining: 3, hintedPieceId: null });
+  });
+
+  it("does not waste a hint when the last loose piece is already highlighted", () => {
+    let state = begin(24);
+    for (const piece of state.pieces.slice(1)) {
+      state = reducer(state, movePiece({ id: piece.id, ...homeOf(state, piece) }));
+    }
+    state = reducer(state, useHint());
+    expect(state.hintsRemaining).toBe(2);
+    expect(reducer(state, useHint())).toEqual(state);
   });
 });
 

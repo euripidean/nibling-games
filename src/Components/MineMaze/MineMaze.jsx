@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector, useStore } from "react-redux";
-import { exitForSize, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, move, resetMaze, startMaze, tick } from "../../features/mineMaze/mineMazeSlice";
+import { exitForSize, formatMazeDuration, formatMazeTime, GEM_COUNT, MAZE_DIFFICULTIES, move, resetMaze, startMaze, tick } from "../../features/mineMaze/mineMazeSlice";
 import { mazeScore } from "../../features/mineMaze/scoring";
 import { playDoorUnlock, playGem, playWin, playWormCapture, prepareSounds } from "../../utils/sounds";
 import GameControls from "../GameControls/GameControls";
@@ -182,7 +182,7 @@ export default function MineMaze() {
               <GameResult label={status === "won" ? "Maze escaped" : "Maze ended"}>
                 <div className="mine-result">
                   <h2>{status === "won" ? "You escaped!" : "Adventure over"}</h2>
-                  <p>{status === "won" ? `You escaped in ${formatMazeTime(elapsedSeconds)}! ${mazeScore(difficulty, collected, elapsedSeconds)} points!` :
+                  <p>{status === "won" ? `You escaped in ${formatMazeDuration(elapsedSeconds)}! ${mazeScore(difficulty, collected, elapsedSeconds)} points!` :
                     lossReason === "worm" ? "A worm caught you! No points this time." : "The mine closed! No points this time."}</p>
                   <div className="mine-finish">
                     <button type="button" onClick={start}>Play a new maze</button>

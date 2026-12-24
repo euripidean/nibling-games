@@ -39,8 +39,22 @@ describe("maze completion", () => {
     };
     const store = configureStore({ reducer: { mineMaze: reducer }, preloadedState: { mineMaze: state } });
     const markup = renderToStaticMarkup(<Provider store={store}><MemoryRouter><MineMaze /></MemoryRouter></Provider>);
-    expect(markup).toContain("You escaped in 0:20! 1320 points!");
+    expect(markup).toContain("You escaped in 20 seconds! 1320 points!");
+    expect(markup).toContain("Time <strong>0:25</strong>");
     expect(playWin).not.toHaveBeenCalled();
+  });
+
+  it("writes the escape time without changing the in-game clock", () => {
+    const state = {
+      ...reducer(undefined, { type: "test" }),
+      status: "won",
+      difficulty: "easy",
+      elapsedSeconds: 8,
+    };
+    const store = configureStore({ reducer: { mineMaze: reducer }, preloadedState: { mineMaze: state } });
+    const markup = renderToStaticMarkup(<Provider store={store}><MemoryRouter><MineMaze /></MemoryRouter></Provider>);
+    expect(markup).toContain("You escaped in 8 seconds!");
+    expect(markup).toContain("Time <strong>0:08</strong>");
   });
 
   describe("maze movement sounds", () => {

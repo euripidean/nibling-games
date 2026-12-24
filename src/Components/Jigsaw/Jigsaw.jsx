@@ -8,12 +8,13 @@ import {
   movePiece,
   selectJigsaw,
   start,
+  useHint,
 } from "../../features/jigsaw/jigsawSlice";
 import {
   PIECE_OPTIONS,
+  dropFeedback,
   piecePath,
   sidesOf,
-  snapsHome,
 } from "../../features/jigsaw/jigsawUtils";
 import { playCorrect, playWin, playWrong } from "../../utils/sounds";
 import "./Jigsaw.css";
@@ -173,7 +174,7 @@ function Setup() {
 function Play() {
   const dispatch = useDispatch();
   const game = useSelector(selectJigsaw);
-  const { phase, image, pieces, rows, cols, bw, bh, cw, ch, pad } = game;
+  const { phase, image, pieces, rows, cols, bw, bh, cw, ch, pad, target, hintsRemaining, hintedPieceId } = game;
   const svgRef = useRef(null);
   const [drag, setDrag] = useState(null); // { id, dx, dy, x, y } while a piece is held
   const [peek, setPeek] = useState(false);
@@ -204,12 +205,10 @@ function Play() {
   const onUp = () => {
     if (!drag) return;
     const piece = pieces.find((p) => p.id === drag.id);
-    const moved = piece && Math.hypot(drag.x - piece.x, drag.y - piece.y) > 4;
-    if (piece && snapsHome(piece, drag.x, drag.y, cw, ch)) {
-      const isLast = pieces.every((p) => p.placed || p.id === piece.id);
-      if (isLast) playWin();
-      else playCorrect();
-    } else if (moved) playWrong();
+    const feedback = piece && dropFeedback(game, piece, drag.x, drag.y);
+    if (feedback === "win") playWin();
+    else if (feedback === "correct") playCorrect();
+    else if (feedback === "wrong") playWrong();
     dispatch(movePiece({ id: drag.id, x: drag.x, y: drag.y }));
     setDrag(null);
   };
@@ -218,6 +217,8 @@ function Play() {
   const ordered = [...pieces].sort(
     (a, b) => Number(b.placed) - Number(a.placed) || a.z - b.z
   );
+  const hintedPiece = pieces.find((piece) => piece.id === hintedPieceId && !piece.placed);
+  if (hintedPiece) ordered.sort((a, b) => Number(a.id === hintedPieceId) - Number(b.id === hintedPieceId));
   if (drag) ordered.sort((a, b) => Number(a.id === drag.id) - Number(b.id === drag.id));
   const placedCount = pieces.filter((p) => p.placed).length;
 
@@ -231,10 +232,17 @@ function Play() {
           onMouseLeave={() => setPeek(false)} onTouchStart={() => setPeek(true)} onTouchEnd={() => setPeek(false)}>
           Hold to peek
         </button>
+        {target >= 24 && (
+          <button type="button" className="jg-hint-button" onClick={() => dispatch(useHint())}
+            disabled={phase !== "playing" || hintsRemaining === 0 || !pieces.some((piece) => !piece.placed && piece.id !== hintedPieceId)}>
+            Hint ({hintsRemaining} left)
+          </button>
+        )}
         <button className="secondary" onClick={() => dispatch(backToSetup())}>
           New puzzle
         </button>
       </div>
+      {hintedPiece && <p className="jg-hint-note" role="status">Match the gold piece to its gold outline.</p>}
 
       <svg
         ref={svgRef}
@@ -268,7 +276,7 @@ function Play() {
             <g
               key={p.id}
               transform={`translate(${x} ${y})`}
-              className={p.placed ? "jg-piece placed" : "jg-piece"}
+              className={`jg-piece${p.placed ? " placed" : ""}${p.id === hintedPieceId ? " jg-piece-hinted" : ""}`}
               onPointerDown={(e) => onDown(e, p)}
             >
               <g clipPath={`url(#jg-clip-${p.id})`}>
@@ -284,12 +292,26 @@ function Play() {
               <path
                 d={d}
                 fill="transparent"
-                stroke={p.placed ? "rgba(0,0,0,.12)" : "rgba(0,0,0,.55)"}
-                strokeWidth={p.placed ? 1 : 2.5}
+                stroke={p.id === hintedPieceId ? "#d96a00" : p.placed ? "rgba(0,0,0,.12)" : "rgba(0,0,0,.55)"}
+                strokeWidth={p.id === hintedPieceId ? 7 : p.placed ? 1 : 2.5}
               />
             </g>
           );
         })}
+        {hintedPiece && (
+          <path
+            className="jg-hint-slot"
+            transform={`translate(${hintedPiece.col * cw} ${hintedPiece.row * ch})`}
+            d={piecePath(cw, ch, sidesOf(game, hintedPiece.row, hintedPiece.col))}
+            fill="#ffd166"
+            fillOpacity=".35"
+            stroke="#d96a00"
+            strokeWidth="6"
+            strokeDasharray="12 7"
+            pointerEvents="none"
+            aria-hidden="true"
+          />
+        )}
       </svg>
       <p className="jg-note">{rows} × {cols} pieces.</p>
 

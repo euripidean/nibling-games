@@ -16,6 +16,8 @@ const emptyState = () => ({
   hEdges: [],
   pieces: [],
   zCounter: 0,
+  hintsRemaining: 0,
+  hintedPieceId: null,
 });
 
 const jigsawSlice = createSlice({
@@ -36,6 +38,7 @@ const jigsawSlice = createSlice({
         ...action.payload,
         phase: "playing",
         zCounter: action.payload.pieces.length,
+        hintsRemaining: action.payload.target >= 24 ? 3 : 0,
       }),
     },
     movePiece: (state, action) => {
@@ -50,6 +53,7 @@ const jigsawSlice = createSlice({
         piece.x = homeX;
         piece.y = homeY;
         piece.placed = true;
+        if (state.hintedPieceId === piece.id) state.hintedPieceId = null;
       } else {
         piece.x = x;
         piece.y = y;
@@ -60,10 +64,17 @@ const jigsawSlice = createSlice({
         state.phase = "won";
       }
     },
+    useHint: (state) => {
+      if (state.phase !== "playing" || state.hintsRemaining === 0) return;
+      const piece = state.pieces.find((item) => !item.placed && item.id !== state.hintedPieceId);
+      if (!piece) return;
+      state.hintedPieceId = piece.id;
+      state.hintsRemaining -= 1;
+    },
     backToSetup: () => emptyState(),
   },
 });
 
-export const { start, movePiece, backToSetup } = jigsawSlice.actions;
+export const { start, movePiece, useHint, backToSetup } = jigsawSlice.actions;
 export const selectJigsaw = (state) => state.jigsaw;
 export default jigsawSlice.reducer;
