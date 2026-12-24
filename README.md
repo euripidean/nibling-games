@@ -1,19 +1,81 @@
 # Dylan & Theo's Gamedeck
 
-Run locally with `npm install` and `npm run dev`. Run tests with `npm test` and build with `npm run build`.
+A collection of browser games built with React, Redux Toolkit and Vite. The app
+is a static site: player selection and leaderboard scores stay in the browser,
+with no backend or Firebase configuration.
 
-The Christmas welcome appears when the site is opened or refreshed, followed by the Dylan or Theo player selection. The leaderboard stores each player's best scores in the browser's local storage on that device. Scores do not sync across browsers or devices and can be lost when browser data is cleared or private browsing ends. Previously saved Firebase scores are not imported. The existing individual game bests remain separate from the leaderboard.
+## Screenshots
 
-The **All games** link is at the top left of each game. Game results pop up over the game, with replay or next-level controls. Open the leaderboard scroll on the games page to see scores.
+<img src="docs/screenshots/welcome.png" alt="Gamedeck welcome screen" width="250"> <img src="docs/screenshots/games.png" alt="Gamedeck home screen and leaderboard" width="250"> <img src="docs/screenshots/jigsaw.png" alt="Jigsaw puzzle with a highlighted hint" width="250">
 
-Peter Rabbit's Garden, Reef Swim, Titanic Quiz, and Jigsaw use short sounds for helpful game feedback.
+## Development
 
-Reef Swim has one leaderboard entry per player: corals passed are multiplied by 1 for Easy, 2 for Medium, or 3 for Hard. Tap or hold the right arrow to swim faster. Easy has unlimited boosts; Medium and Hard start with one two-second boost and earn another every three or five corals respectively, up to three saved. Holding the arrow uses available boosts in succession. Easy ends with a sea-creature party after 15 corals; Medium and Hard continue until the player crashes. Existing per-difficulty scores are preserved and included. Jigsaw is untimed and does not appear on the leaderboard; old Jigsaw records remain in browser storage.
+Use Node.js 22 (the version used by CI) and npm:
 
-Choose a Jigsaw picture, then pick the number of pieces in the pop-up. Pieces can be sorted in the space around the picture without a wrong-placement sound. Puzzles of 24 pieces or more have three hints that highlight a loose piece and its place. To add a starter picture, put an image you have permission to use in `public/puzzles/` and add it to `public/puzzles/index.json`. For example, `{"name": "Dinosaurs", "file": "dinosaurs.jpg", "group": "downloaded"}` puts it with the downloaded pictures; omit `group` or use `"created"` for the created pictures. These files are public when the site is deployed. Players can also choose their own pictures in the game without adding them to the site.
+```sh
+npm ci
+npm run dev
+```
 
-In Peter Rabbit's Garden, collect vegetables and leave Peter, the squirrel, and the hedgehog alone. Carrots are worth 3–10 points, rarer broccoli is worth 15, and golden corn is worth 30. Each vegetable counts toward the twenty needed to complete a level. Tapping a friend costs five points, down to a minimum of zero. Easy, Medium, and Hard have up to three, four, and five appearances at once, respectively, and each has ten progressively faster levels. The leaderboard shows each player's best garden score across difficulties; scores from the earlier game remain separate.
+Vite prints the local development URL. Other useful commands:
 
-In Gem Mine Maze, use the arrow keys or the on-screen arrows. Sounds play when collecting gems, unlocking the Easy exit, escaping, and being caught by a worm. Easy has three gems in an 11×11 maze. Medium has a 15×15 maze, nine gems and 60 seconds to collect as many as possible and escape. Hard has a 17×17 maze and 45 seconds, adds two chasing worms, and makes uncollected gems disappear one at a time after 20 seconds and then every 10 seconds. Medium and Hard mazes have more forks and dead ends; Hard also has extra loops for escaping worms. Their exit is always open, and every gem is reachable without entering it. Only successful escapes score: earn 100 points per gem plus a speed bonus of 60 minus seconds taken (minimum zero), then multiply by 1 for Easy, 2 for Medium, or 3 for Hard. The leaderboard shows each player's best score across difficulties. Earlier maze records remain in browser storage but are not shown because they lack the information needed for the new score.
+```sh
+npm test                              # Run the Vitest suite
+npm test -- path/to/example.test.js    # Run a specific test file
+npm run build                         # Build into dist/
+npm run preview                       # Preview the production build
+```
 
-The site can be hosted on GitHub Pages: the build uses relative asset paths and hash routes. The **Deploy Gamedeck** GitHub Actions workflow can be run manually after configuring GitHub Pages to use GitHub Actions as its source. No Firebase configuration is needed.
+## Project structure
+
+- [`src/App.jsx`](src/App.jsx) defines the welcome and player-selection flow,
+  routes and score-tracking wrappers.
+- [`src/Components/`](src/Components/) contains game and shared UI components.
+- [`src/features/`](src/features/) contains game state, logic and leaderboard
+  handling; [`src/app/store.js`](src/app/store.js) configures the Redux store.
+- [`src/features/home/games.js`](src/features/home/games.js) registers the
+  games displayed on the home page.
+- [`src/utils/sounds.js`](src/utils/sounds.js) provides shared sound effects.
+- [`public/puzzles/`](public/puzzles/) contains the Jigsaw starter pictures.
+
+To add a game, create its UI and state as needed, register its route in
+`App.jsx` and add a home-page entry to `games.js`. For a scored game, integrate
+its result transitions with the leaderboard and wrap its route in
+`ScoreTracker`; see the existing games for examples.
+
+## Leaderboard and storage
+
+The leaderboard uses browser local storage under `gamedeck-leaderboard`. Scores
+are specific to the browser and device, can be removed by clearing browser data,
+and are not synchronized. Existing Firebase scores are not imported, and
+individual game bests may be stored separately.
+
+[`ScoreTracker`](src/features/leaderboard/ScoreTracker.jsx) observes game-state
+transitions; [`results.js`](src/features/leaderboard/results.js) defines when
+to record a result and how to compare scores. Jigsaw is not tracked. Legacy maze
+records are retained in storage but hidden from the current unified scoring
+display.
+
+## Jigsaw assets
+
+Place images you have permission to use in `public/puzzles/` and add entries to
+[`index.json`](public/puzzles/index.json). Each entry has a `name` and `file`;
+`group` is optional and may be `created` (the default) or `downloaded`.
+
+```json
+{ "name": "Dinosaurs", "file": "dinosaurs.jpg", "group": "downloaded" }
+```
+
+These assets are public in the deployed site.
+
+## GitHub Pages deployment
+
+Configure the repository's Pages source as **GitHub Actions**, then manually run
+the **Deploy Gamedeck** workflow from the Actions tab. The
+[workflow](.github/workflows/deploy.yml) installs dependencies, builds the site
+and publishes `dist/`; it does not deploy automatically on push.
+
+Vite uses a relative asset base and the app uses hash routing, so the build
+works under a GitHub Pages repository subpath. The `npm run deploy` script is
+an alternative that builds and publishes `dist/` via `gh-pages`; configure
+Pages for the appropriate deployment source if using that method instead.
