@@ -1,5 +1,6 @@
 .tq {
   min-height: 100vh;
+  min-height: 100dvh;
   background: linear-gradient(#050d22, #0b1d3a 50%, #14395f);
   color: #f4efe1;
   padding: 1rem;

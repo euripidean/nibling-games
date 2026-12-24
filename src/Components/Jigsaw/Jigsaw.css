@@ -1,4 +1,4 @@
-.jg { min-height: 100vh; padding: 1rem; background: #eef6ff; }
+.jg { min-height: 100vh; min-height: 100dvh; padding: 1rem; background: #eef6ff; }
 .jg-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
 .jg-top a { color: inherit; }
 .jg-top h1 { margin: 0; }

@@ -13,6 +13,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   min-height: 100vh;
+  min-height: 100dvh;
 }
 h1 { margin: 0.5rem 0; }
 button {

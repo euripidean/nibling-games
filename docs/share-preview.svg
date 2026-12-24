@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#303963" />
+  <rect x="28" y="28" width="1144" height="574" rx="50" fill="#e8ba69" />
+  <rect x="33" y="33" width="1134" height="564" rx="45" fill="#303963" />
+  <circle cx="925" cy="315" r="205" fill="#3c4879" />
+  <g fill="#ffce89">
+    <circle cx="765" cy="115" r="7" />
+    <circle cx="1090" cy="455" r="7" />
+    <path d="M1046 120h8v13h14v8h-14v14h-8v-14h-13v-8h13zM748 460h8v12h12v8h-12v12h-8v-12h-12v-8h12z" />
+  </g>
+  <g transform="translate(720 94) scale(3.4)">
+    <path d="M60 7 74 35 105 39 83 61 88 93 60 78 32 93 37 61 15 39 46 35Z" fill="#ffcf58" stroke="#e99b45" stroke-width="5" stroke-linejoin="round" />
+    <circle cx="49" cy="50" r="3" fill="#58417a" />
+    <circle cx="71" cy="50" r="3" fill="#58417a" />
+    <path d="M50 61 Q60 73 70 61 L68 59 Q60 67 52 59Z" fill="#58417a" />
+    <circle cx="40" cy="59" r="4" fill="#f29788" opacity=".8" />
+    <circle cx="80" cy="59" r="4" fill="#f29788" opacity=".8" />
+  </g>
+  <text x="85" y="225" fill="#fffaf0" font-family="Helvetica, sans-serif" font-size="66" font-weight="bold">Dylan &amp; Theo's</text>
+  <text x="85" y="340" fill="#ffce89" font-family="Helvetica, sans-serif" font-size="100" font-weight="bold">Gamedeck</text>
+  <text x="90" y="425" fill="#e0e5f3" font-family="Helvetica, sans-serif" font-size="32">Games, adventures and fun!</text>
+</svg>

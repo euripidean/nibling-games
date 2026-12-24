@@ -38,6 +38,23 @@ export function dispatchReefWithSounds(store, action) {
   else if (current.status === "won") playWin();
 }
 
+function vibrate(duration) {
+  if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+    navigator.vibrate(duration);
+  }
+}
+
+export function swimReef(store, isTouch = false) {
+  const { status } = selectReefSwim(store.getState());
+  if (status === "ready") prepareSounds();
+  if (isTouch && status === "playing") vibrate(10);
+  store.dispatch(flap());
+}
+
+export function pressReefBoost(boost, isTouch = false) {
+  if (boost.press() && isTouch) vibrate(25);
+}
+
 function Coral({ coral, gap }) {
   const colour = CORAL_COLOURS[coral.id % CORAL_COLOURS.length];
   const gapTop = coral.gapY - gap / 2;
@@ -256,10 +273,7 @@ export default function ReefSwim() {
   const stageRef = useRef(null);
   const [boosting, setBoosting] = useState(false);
   const [noBoosts, setNoBoosts] = useState(false);
-  const swim = useCallback(() => {
-    if (selectReefSwim(store.getState()).status === "ready") prepareSounds();
-    dispatch(flap());
-  }, [dispatch, store]);
+  const swim = useCallback((isTouch = false) => swimReef(store, isTouch), [store]);
   const boost = useMemo(() => createSpeedBoost({
     onChange: (active) => {
       setBoosting(active);
@@ -386,7 +400,7 @@ export default function ReefSwim() {
         <svg
           viewBox={`0 0 ${worldWidth} ${H}`}
           preserveAspectRatio="none"
-          onPointerDown={swim}
+          onPointerDown={(event) => swim(event.pointerType === "touch")}
           role="img"
           aria-label="Reef swimming game. Tap to swim up."
         >
@@ -456,6 +470,37 @@ export default function ReefSwim() {
           <Fish x={SWIMMER_X} y={y} tilt={tilt} boosting={status === "playing" && boosting} />
         </svg>
 
+        {status === "playing" && (
+          <button
+            type="button"
+            className="rs-boost-control"
+            onPointerDown={(event) => {
+              if (!event.isPrimary || event.button !== 0) return;
+              event.preventDefault();
+              event.currentTarget.setPointerCapture(event.pointerId);
+              pressReefBoost(boost, event.pointerType === "touch");
+            }}
+            onPointerUp={() => { boost.release(); setNoBoosts(false); }}
+            onPointerCancel={() => { boost.release(); setNoBoosts(false); }}
+            onLostPointerCapture={() => { boost.release(); setNoBoosts(false); }}
+            onKeyDown={(event) => {
+              if ((event.key === " " || event.key === "Enter") && !event.repeat) {
+                event.preventDefault();
+                pressReefBoost(boost);
+              }
+            }}
+            onKeyUp={(event) => {
+              if (event.key === " " || event.key === "Enter") {
+                event.preventDefault();
+                boost.release();
+                setNoBoosts(false);
+              }
+            }}
+            onBlur={() => { boost.release(); setNoBoosts(false); }}
+          >
+            Boost
+          </button>
+        )}
         {status === "playing" && noBoosts && (
           <div className="rs-boost" role="status">No boosts left!</div>
         )}
@@ -483,12 +528,12 @@ export default function ReefSwim() {
                       </button>
                     ))}
                   </div>
-                  <button type="button" className="rs-start" onClick={swim}>Start swimming</button>
+                  <button type="button" className="rs-start" onClick={() => swim()}>Start swimming</button>
                 </div>
               </div>
               <GameControls>
                 <p>Tap / click / <kbd>Space</kbd> / <kbd aria-label="up arrow">↑</kbd> — up</p>
-                <p>Tap / hold <kbd aria-label="right arrow">→</kbd> — boost</p>
+                <p>Tap / hold Boost or <kbd aria-label="right arrow">→</kbd> — boost</p>
               </GameControls>
             </div>
           </div>

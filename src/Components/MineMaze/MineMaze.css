@@ -1,5 +1,6 @@
 .mine {
   min-height: 100vh;
+  min-height: 100dvh;
   padding: 1rem;
   background: #18272c;
   color: #f9f0d7;

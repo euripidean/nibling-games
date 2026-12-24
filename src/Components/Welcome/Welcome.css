@@ -3,6 +3,7 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
+  min-height: 100dvh;
   padding: clamp(1rem, 4vw, 3rem);
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 30%, #53658f, #252d54 75%);

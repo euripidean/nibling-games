@@ -79,3 +79,8 @@ Vite uses a relative asset base and the app uses hash routing, so the build
 works under a GitHub Pages repository subpath. The `npm run deploy` script is
 an alternative that builds and publishes `dist/` via `gh-pages`; configure
 Pages for the appropriate deployment source if using that method instead.
+
+The social preview in [`index.html`](index.html) uses an absolute GitHub Pages
+image URL for link-sharing crawlers. Update that URL if the site moves. Its
+editable artwork is [`docs/share-preview.svg`](docs/share-preview.svg), and its
+published PNG is [`public/share-preview.png`](public/share-preview.png).
