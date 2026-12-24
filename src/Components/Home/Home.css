@@ -44,7 +44,27 @@
   border-radius: 12px;
 }
 .home-explore span { font-size: 1.2rem; line-height: 1; }
+.home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem; margin-top: 1.25rem; }
+.home-actions a { color: #fffaf0; font-weight: bold; }
+.home-actions button { padding: 0; background: transparent; color: #fffaf0; text-decoration: underline; }
 .home-hero-art { display: block; flex: 0 1 280px; width: min(32%, 280px); height: auto; }
+
+.player-selection { display: grid; place-items: center; }
+.player-selection-card {
+  width: min(100%, 560px);
+  padding: clamp(2rem, 5vw, 4rem);
+  border-radius: 28px;
+  background: #303963;
+  color: #fffaf0;
+  text-align: center;
+}
+.player-selection-card .home-section-label { color: #ffce89; }
+.player-selection-card h1 { margin: 1rem 0; font-size: clamp(2.4rem, 5vw, 3.5rem); }
+.player-selection-card p { line-height: 1.5; }
+.player-selection-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem; margin-top: 2rem; }
+.player-selection-buttons button { min-width: 130px; padding: 1rem 1.5rem; background: #ffce89; color: #303963; font-size: 1.25rem; }
+.player-selection-buttons button:focus-visible, .home-actions a:focus-visible,
+.home-actions button:focus-visible { outline: 3px solid #ffce89; outline-offset: 4px; }
 
 .home-games { padding-top: 2.5rem; scroll-margin-top: 1rem; }
 .home-section-heading {

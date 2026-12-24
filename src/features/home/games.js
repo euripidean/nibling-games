@@ -30,4 +30,10 @@ export const GAMES = [
     title: "Whack Peter Rabbit",
     blurb: "Catch Peter in the garden, but leave the carrots!",
   },
+  {
+    path: "/mine-maze",
+    art: "mine",
+    title: "Gem Mine Maze",
+    blurb: "Explore a blocky mine and find the hidden gems",
+  },
 ];

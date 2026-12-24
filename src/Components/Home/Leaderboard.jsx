@@ -1,14 +1,9 @@
-import { useState } from "react";
-import { useDispatch } from "react-redux";
-import { restart as restartTetris } from "../../features/tetris/tetrisSlice";
-import { restart as restartQuiz } from "../../features/titanicQuiz/titanicQuizSlice";
-import { restart as restartReef } from "../../features/reefSwim/reefSwimSlice";
-import { backToSetup } from "../../features/jigsaw/jigsawSlice";
-import { resetGame } from "../../features/whackAMole/whackAMoleSlice";
+import { Link } from "react-router-dom";
 import { formatTime } from "../../features/jigsaw/jigsawUtils";
 import { useLeaderboard } from "../../features/leaderboard/LeaderboardProvider";
+import { PLAYERS } from "../../features/leaderboard/storage";
+import "./Home.css";
 
-const PLAYERS = ["Dylan", "Theo"];
 const BASE_ROWS = [
   { game: "reefSwim", variant: "easy", label: "Reef Swim · Easy" },
   { game: "reefSwim", variant: "medium", label: "Reef Swim · Medium" },
@@ -16,34 +11,11 @@ const BASE_ROWS = [
   { game: "tetris", variant: "standard", label: "Tetris" },
   { game: "titanicQuiz", variant: "standard", label: "Titanic Quiz" },
   { game: "whackAMole", variant: "standard", label: "Whack Peter Rabbit" },
+  { game: "mineMaze", variant: "standard", label: "Gem Mine Maze" },
 ];
 
 export default function Leaderboard() {
-  const dispatch = useDispatch();
-  const { configured, authLoading, user, player, setPlayer, records, recordsStatus, refreshRecords, login, logout } = useLeaderboard();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [submitting, setSubmitting] = useState(false);
-
-  const choosePlayer = (name) => {
-    if (name === player) return;
-    dispatch(restartTetris());
-    dispatch(restartQuiz());
-    dispatch(restartReef());
-    dispatch(backToSetup());
-    dispatch(resetGame());
-    setPlayer(name);
-  };
-  const submit = async (event) => {
-    event.preventDefault();
-    setSubmitting(true);
-    try {
-      await login(email, password);
-    } finally {
-      setPassword("");
-      setSubmitting(false);
-    }
-  };
+  const { records } = useLeaderboard();
   const pieceCounts = [...new Set(records.filter((r) => r.game === "jigsaw").map((r) => Number(r.variant)))]
     .filter(Number.isInteger).sort((a, b) => a - b);
   const rows = [
@@ -54,32 +26,22 @@ export default function Leaderboard() {
   ];
 
   return (
-    <section className="leaderboard" aria-labelledby="leaderboard-heading">
-      <h2 id="leaderboard-heading">Family leaderboard</h2>
-      <p>Choose who’s playing before starting a game. Scores are saved when a game ends; Peter Rabbit scores are saved after each level.</p>
-      {!configured && <p>Online scores aren’t configured yet. Games can still be played without signing in.</p>}
-      {configured && authLoading && <p>Checking family sign-in…</p>}
-      {configured && !authLoading && !user && (
-        <form className="leaderboard-login" onSubmit={submit}>
-          <p>Grown-ups: sign in to save and see scores across devices.</p>
-          <label>Email <input type="email" autoComplete="username" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-          <label>Password <input type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-          <button type="submit" disabled={submitting}>{submitting ? "Signing in…" : "Sign in"}</button>
-        </form>
-      )}
-      {user && (
-        <>
-          <div className="leaderboard-player">
-            <strong>Who’s playing?</strong>
-            {PLAYERS.map((name) => (
-              <button key={name} type="button" aria-pressed={player === name} onClick={() => choosePlayer(name)}>{name}</button>
-            ))}
-            <button type="button" className="leaderboard-signout" onClick={logout}>Sign out</button>
-          </div>
-          <p>{player ? `${player} is playing.` : "Choose Dylan or Theo to save scores."} Changing player starts fresh games.</p>
-          {recordsStatus === "loading" && <p>Loading scores…</p>}
-          {recordsStatus === "error" && <p>Scores could not be loaded. <button type="button" onClick={refreshRecords}>Try again</button></p>}
-          {recordsStatus === "ready" && <div className="leaderboard-table-wrap">
+    <main className="leaderboard-page">
+      <div className="leaderboard-inner">
+        <Link className="leaderboard-back" to="/">← Back to games</Link>
+        <section className="leaderboard" aria-labelledby="leaderboard-heading">
+          <header className="leaderboard-header">
+            <svg className="leaderboard-star" viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+              <path d="M60 7 74 35 105 39 83 61 88 93 60 78 32 93 37 61 15 39 46 35Z" fill="#ffcf58" stroke="#e99b45" strokeWidth="5" strokeLinejoin="round" />
+              <circle cx="49" cy="50" r="3" fill="#58417a" />
+              <circle cx="71" cy="50" r="3" fill="#58417a" />
+              <path d="M52 62 Q60 70 68 62" fill="none" stroke="#58417a" strokeWidth="3" strokeLinecap="round" />
+              <circle cx="40" cy="59" r="4" fill="#f29788" opacity=".8" />
+              <circle cx="80" cy="59" r="4" fill="#f29788" opacity=".8" />
+            </svg>
+            <h1 id="leaderboard-heading">Leaderboard</h1>
+          </header>
+          <div className="leaderboard-table-wrap">
             <table>
               <thead><tr><th scope="col">Game</th>{PLAYERS.map((name) => <th scope="col" key={name}>{name}</th>)}</tr></thead>
               <tbody>
@@ -94,10 +56,11 @@ export default function Leaderboard() {
                 ))}
               </tbody>
             </table>
-          </div>}
-          <p className="leaderboard-footnote">Jigsaw shows fastest timed puzzles by actual piece count. Relaxed puzzles aren’t scored. Existing device-only bests stay separate.</p>
-        </>
-      )}
-    </section>
+          </div>
+          <p className="leaderboard-footnote">Jigsaw: fastest time · Maze: fewest steps</p>
+          <p className="leaderboard-footnote">Scores stay in this browser. Clearing its data removes them.</p>
+        </section>
+      </div>
+    </main>
   );
 }

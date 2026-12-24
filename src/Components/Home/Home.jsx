@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import { GAMES } from "../../features/home/games";
-import Leaderboard from "./Leaderboard";
+import { useLeaderboard } from "../../features/leaderboard/LeaderboardProvider";
 import "./Home.css";
 
 function GameArt({ art }) {
@@ -86,6 +86,23 @@ function GameArt({ art }) {
           <g fill="#f3ad50"><circle cx="45" cy="125" r="5" /><circle cx="277" cy="137" r="5" /></g>
         </>
       )}
+      {art === "mine" && (
+        <>
+          <rect width="320" height="180" fill="#263e3a" />
+          <path d="M0 0h320v36H0zM0 144h320v36H0z" fill="#556e5c" />
+          <path d="M0 36h48v36H0zm272 0h48v36h-48zM0 108h48v36H0zm272 0h48v36h-48z" fill="#657f69" />
+          <path d="M48 36h224v108H48z" fill="#3c3028" />
+          <path d="M80 36v108M240 36v108M48 52h224" fill="none" stroke="#99744b" strokeWidth="12" />
+          <path d="M148 42h24v10h10v32h-10v10h-24V84h-10V52h10z" fill="#66e4d1" stroke="#277f79" strokeWidth="5" />
+          <path d="M104 91h28v12h-28z" fill="#e2b55b" />
+          <path d="M108 103h20v18h-20z" fill="#e6b184" />
+          <path d="M104 121h28v20h-28z" fill="#60a897" />
+          <path d="M100 141h12v8h-12zm24 0h12v8h-12z" fill="#334c58" />
+          <path d="M192 97h26v47h-26z" fill="#e4b85c" stroke="#765338" strokeWidth="6" />
+          <path d="M208 119h5v5h-5z" fill="#765338" />
+          <path d="M17 16h13v7H17zm271 104h12v7h-12zM65 154h15v7H65zm154-146h13v7h-13z" fill="#92a68b" opacity=".7" />
+        </>
+      )}
     </svg>
   );
 }
@@ -106,16 +123,21 @@ function DeckIllustration() {
 }
 
 export default function Home() {
+  const { player, setPlayer } = useLeaderboard();
   return (
     <main className="home">
       <div className="home-inner">
         <header className="home-hero">
           <div className="home-hero-copy">
             <h1>Dylan &amp; Theo's <span>Gamedeck</span></h1>
-            <p>Pick a game and let the fun begin.</p>
+            <p>{player} is playing. Pick a game and let the fun begin.</p>
             <button className="home-explore" type="button" onClick={() => document.getElementById("games").scrollIntoView({ behavior: "smooth" })}>
               Explore the games <span aria-hidden="true">↓</span>
             </button>
+            <div className="home-actions">
+              <Link to="/leaderboard">View leaderboard</Link>
+              <button type="button" onClick={() => setPlayer(null)}>Change player</button>
+            </div>
           </div>
           <DeckIllustration />
         </header>
@@ -141,7 +163,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-        <Leaderboard />
         <footer className="home-footer">Made by Aunty Jane</footer>
       </div>
     </main>

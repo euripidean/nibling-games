@@ -14,9 +14,12 @@ export function scoreEvent(game, previous, current) {
   if (game === "whackAMole" && previous.isPlaying && (current.levelComplete || current.gameOver)) {
     return { game, variant: "standard", value: current.score };
   }
+  if (game === "mineMaze" && previous.status !== "won" && current.status === "won") {
+    return { game, variant: "standard", value: current.steps };
+  }
   return null;
 }
 
 export function isBetter(game, value, previous) {
-  return previous === undefined || (game === "jigsaw" ? value < previous : value > previous);
+  return previous === undefined || (game === "jigsaw" || game === "mineMaze" ? value < previous : value > previous);
 }

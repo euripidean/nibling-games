@@ -33,4 +33,13 @@ describe("leaderboard results", () => {
     expect(isBetter("tetris", 90, 60)).toBe(true);
     expect(isBetter("tetris", 0, undefined)).toBe(true);
   });
+
+  it("records completed mazes and keeps the fewest steps", () => {
+    const won = { status: "won", steps: 42 };
+    expect(scoreEvent("mineMaze", { status: "playing" }, won))
+      .toEqual({ game: "mineMaze", variant: "standard", value: 42 });
+    expect(scoreEvent("mineMaze", won, won)).toBeNull();
+    expect(isBetter("mineMaze", 30, 42)).toBe(true);
+    expect(isBetter("mineMaze", 50, 42)).toBe(false);
+  });
 });
